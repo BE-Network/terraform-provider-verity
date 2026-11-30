@@ -2,6 +2,7 @@ package utils
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"strings"
@@ -13,9 +14,17 @@ const maxAPIErrorLines = 20
 
 var htmlLineBreak = regexp.MustCompile(`(?i)<br\s*/?>|</br>`)
 
+func HTTPStatusCode(err error) (int, bool) {
+	var coded interface{ HTTPStatusCode() int }
+	if errors.As(err, &coded) {
+		return coded.HTTPStatusCode(), true
+	}
+	return 0, false
+}
+
 func APIErrorMessage(err error) string {
-	withBody, ok := err.(interface{ Body() []byte })
-	if !ok {
+	var withBody interface{ Body() []byte }
+	if !errors.As(err, &withBody) {
 		return ""
 	}
 	var body map[string]interface{}
@@ -40,14 +49,6 @@ func truncateLines(text string, limit int) string {
 
 func FormatOpenAPIError(err error, message string) diag.Diagnostics {
 	var diagnostics diag.Diagnostics
-
-	if err != nil && strings.Contains(err.Error(), "404") {
-		diagnostics.AddError(
-			"Unsupported Resource Type",
-			fmt.Sprintf("%s - This resource type is not supported", message),
-		)
-		return diagnostics
-	}
 
 	if reason := APIErrorMessage(err); reason != "" {
 		diagnostics.AddError(

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"net/http/httputil"
@@ -30,6 +31,23 @@ func FetchCollection(ctx context.Context, client *openapi.APIClient, label, endp
 	}
 	return collection, nil
 }
+
+const maxErrorBody = 1 << 20
+
+type HTTPStatusError struct {
+	Label      string
+	StatusCode int
+	Status     string
+	body       []byte
+}
+
+func (e *HTTPStatusError) Error() string {
+	return fmt.Sprintf("error reading %s: unexpected status %s", e.Label, e.Status)
+}
+
+func (e *HTTPStatusError) Body() []byte { return e.body }
+
+func (e *HTTPStatusError) HTTPStatusCode() int { return e.StatusCode }
 
 var ErrMalformedCollection = errors.New("malformed collection response")
 
@@ -94,7 +112,8 @@ func fetchDecoded(ctx context.Context, client *openapi.APIClient, label, endpoin
 		log.Printf("\n%s\n", string(dump))
 	}
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
-		return nil, fmt.Errorf("error reading %s: unexpected status %s", label, response.Status)
+		body, _ := io.ReadAll(io.LimitReader(response.Body, maxErrorBody))
+		return nil, &HTTPStatusError{Label: label, StatusCode: response.StatusCode, Status: response.Status, body: body}
 	}
 
 	var decoded map[string]interface{}
