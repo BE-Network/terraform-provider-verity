@@ -62,3 +62,19 @@ func TestFetchCollectionStrict(t *testing.T) {
 		})
 	}
 }
+
+func TestFetchKeepsTheHTTPStatusAndBody(t *testing.T) {
+	for _, status := range []int{400, 404, 500} {
+		_, err := strictFetch(status, `{"message": "reason from the API"}`)
+		var statusErr *HTTPStatusError
+		if !errors.As(err, &statusErr) || statusErr.HTTPStatusCode() != status {
+			t.Fatalf("status %d: err = %v, want an HTTPStatusError with that status", status, err)
+		}
+		if !strings.Contains(string(statusErr.Body()), "reason from the API") {
+			t.Fatalf("status %d: body = %q, want the API's reply", status, statusErr.Body())
+		}
+		if !strings.Contains(err.Error(), "unexpected status") {
+			t.Fatalf("status %d: message %q changed", status, err.Error())
+		}
+	}
+}
