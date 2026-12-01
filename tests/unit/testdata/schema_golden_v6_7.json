@@ -3552,7 +3552,7 @@
     {
       "terraform_type": "verity_gateway",
       "schema_version": 0,
-      "state_type": "tftypes.Object[\"advertisement_interval\":tftypes.Number, \"allowas_in_origin\":tftypes.Bool, \"anycast_ip_mask\":tftypes.String, \"bfd_detect_multiplier\":tftypes.Number, \"bfd_multihop\":tftypes.Bool, \"bfd_receive_interval\":tftypes.Number, \"bfd_transmission_interval\":tftypes.Number, \"bgp_instance_as_number\":tftypes.Number, \"connect_timer\":tftypes.Number, \"default_originate\":tftypes.Bool, \"dynamic_bgp_limits\":tftypes.Number, \"dynamic_bgp_subnet\":tftypes.String, \"ebgp_multihop\":tftypes.Number, \"egress_vlan\":tftypes.Number, \"enable\":tftypes.Bool, \"enable_bfd\":tftypes.Bool, \"export_route_map\":tftypes.String, \"export_route_map_ref_type_\":tftypes.String, \"fabric\":tftypes.String, \"fabric_interconnect\":tftypes.Bool, \"fabric_ref_type_\":tftypes.String, \"gateway_mode\":tftypes.String, \"helper_hop_ip_address\":tftypes.String, \"hold_timer\":tftypes.Number, \"import_route_map\":tftypes.String, \"import_route_map_ref_type_\":tftypes.String, \"keepalive_timer\":tftypes.Number, \"local_as_no_prepend\":tftypes.Bool, \"local_as_number\":tftypes.Number, \"max_local_as_occurrences\":tftypes.Number, \"md5_password\":tftypes.String, \"md5_password_encrypted\":tftypes.String, \"name\":tftypes.String, \"neighbor_as_number\":tftypes.Number, \"neighbor_ip_address\":tftypes.String, \"next_hop_self\":tftypes.Bool, \"remove_private_as\":tftypes.Bool, \"replace_as\":tftypes.Bool, \"source_ip_address\":tftypes.String, \"static_routes\":tftypes.List[tftypes.Object[\"ad_value\":tftypes.Number, \"enable\":tftypes.Bool, \"index\":tftypes.Number, \"ipv4_route_prefix\":tftypes.String, \"next_hop_ip_address\":tftypes.String]], \"switch_encrypted_md5_password\":tftypes.Bool, \"tenant\":tftypes.String, \"tenant_ref_type_\":tftypes.String, \"type\":tftypes.String]",
+      "state_type": "tftypes.Object[\"advertisement_interval\":tftypes.Number, \"allowas_in_origin\":tftypes.Bool, \"anycast_ip_mask\":tftypes.String, \"bfd_detect_multiplier\":tftypes.Number, \"bfd_multihop\":tftypes.Bool, \"bfd_receive_interval\":tftypes.Number, \"bfd_transmission_interval\":tftypes.Number, \"bgp_instance_as_number\":tftypes.Number, \"connect_timer\":tftypes.Number, \"default_originate\":tftypes.Bool, \"dynamic_bgp_limits\":tftypes.Number, \"dynamic_bgp_subnet\":tftypes.String, \"ebgp_multihop\":tftypes.Number, \"egress_vlan\":tftypes.Number, \"enable\":tftypes.Bool, \"enable_bfd\":tftypes.Bool, \"export_route_map\":tftypes.String, \"export_route_map_ref_type_\":tftypes.String, \"fabric\":tftypes.String, \"fabric_interconnect\":tftypes.Bool, \"fabric_ref_type_\":tftypes.String, \"gateway_mode\":tftypes.String, \"helper_hop_ip_address\":tftypes.String, \"hold_timer\":tftypes.Number, \"import_route_map\":tftypes.String, \"import_route_map_ref_type_\":tftypes.String, \"keepalive_timer\":tftypes.Number, \"local_as_no_prepend\":tftypes.Bool, \"local_as_number\":tftypes.Number, \"max_local_as_occurrences\":tftypes.Number, \"md5_password\":tftypes.String, \"md5_password_encrypted\":tftypes.String, \"name\":tftypes.String, \"neighbor_as_number\":tftypes.Number, \"neighbor_ip_address\":tftypes.String, \"next_hop_self\":tftypes.Bool, \"policy_based_routing\":tftypes.String, \"policy_based_routing_ref_type_\":tftypes.String, \"remove_private_as\":tftypes.Bool, \"replace_as\":tftypes.Bool, \"source_ip_address\":tftypes.String, \"static_routes\":tftypes.List[tftypes.Object[\"ad_value\":tftypes.Number, \"enable\":tftypes.Bool, \"index\":tftypes.Number, \"ipv4_route_prefix\":tftypes.String, \"next_hop_ip_address\":tftypes.String]], \"switch_encrypted_md5_password\":tftypes.Bool, \"tenant\":tftypes.String, \"tenant_ref_type_\":tftypes.String, \"type\":tftypes.String]",
       "attributes": [
         {
           "name": "advertisement_interval",
@@ -3843,6 +3843,22 @@
         {
           "name": "next_hop_self",
           "type": "bool",
+          "required": false,
+          "optional": true,
+          "computed": true,
+          "sensitive": false
+        },
+        {
+          "name": "policy_based_routing",
+          "type": "string",
+          "required": false,
+          "optional": true,
+          "computed": true,
+          "sensitive": false
+        },
+        {
+          "name": "policy_based_routing_ref_type_",
+          "type": "string",
           "required": false,
           "optional": true,
           "computed": true,
@@ -5571,7 +5587,7 @@
     {
       "terraform_type": "verity_pb_routing_acl",
       "schema_version": 0,
-      "state_type": "tftypes.Object[\"enable\":tftypes.Bool, \"ip_version\":tftypes.String, \"ipv4_deny\":tftypes.List[tftypes.Object[\"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"ipv4_permit\":tftypes.List[tftypes.Object[\"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"ipv6_deny\":tftypes.List[tftypes.Object[\"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"ipv6_permit\":tftypes.List[tftypes.Object[\"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"name\":tftypes.String, \"next_hop_ips\":tftypes.String]",
+      "state_type": "tftypes.Object[\"enable\":tftypes.Bool, \"ip_version\":tftypes.String, \"ipv4_access_list\":tftypes.List[tftypes.Object[\"action\":tftypes.String, \"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"ipv6_access_list\":tftypes.List[tftypes.Object[\"action\":tftypes.String, \"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"name\":tftypes.String, \"next_hop_ips\":tftypes.String]",
       "attributes": [
         {
           "name": "enable",
@@ -5614,9 +5630,17 @@
       ],
       "blocks": [
         {
-          "name": "ipv4_deny",
+          "name": "ipv4_access_list",
           "nesting": "list",
           "attributes": [
+            {
+              "name": "action",
+              "type": "string",
+              "required": false,
+              "optional": true,
+              "computed": true,
+              "sensitive": false
+            },
             {
               "name": "enable",
               "type": "bool",
@@ -5652,85 +5676,17 @@
           ]
         },
         {
-          "name": "ipv4_permit",
+          "name": "ipv6_access_list",
           "nesting": "list",
           "attributes": [
             {
-              "name": "enable",
-              "type": "bool",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "filter",
+              "name": "action",
               "type": "string",
               "required": false,
               "optional": true,
               "computed": true,
               "sensitive": false
             },
-            {
-              "name": "filter_ref_type_",
-              "type": "string",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "index",
-              "type": "int64",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            }
-          ]
-        },
-        {
-          "name": "ipv6_deny",
-          "nesting": "list",
-          "attributes": [
-            {
-              "name": "enable",
-              "type": "bool",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "filter",
-              "type": "string",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "filter_ref_type_",
-              "type": "string",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "index",
-              "type": "int64",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            }
-          ]
-        },
-        {
-          "name": "ipv6_permit",
-          "nesting": "list",
-          "attributes": [
             {
               "name": "enable",
               "type": "bool",
@@ -5900,7 +5856,7 @@
     {
       "terraform_type": "verity_port_acl",
       "schema_version": 0,
-      "state_type": "tftypes.Object[\"enable\":tftypes.Bool, \"ipv4_deny\":tftypes.List[tftypes.Object[\"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"ipv4_permit\":tftypes.List[tftypes.Object[\"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"ipv6_deny\":tftypes.List[tftypes.Object[\"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"ipv6_permit\":tftypes.List[tftypes.Object[\"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"name\":tftypes.String]",
+      "state_type": "tftypes.Object[\"enable\":tftypes.Bool, \"ipv4_access_list\":tftypes.List[tftypes.Object[\"action\":tftypes.String, \"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"ipv6_access_list\":tftypes.List[tftypes.Object[\"action\":tftypes.String, \"enable\":tftypes.Bool, \"filter\":tftypes.String, \"filter_ref_type_\":tftypes.String, \"index\":tftypes.Number]], \"name\":tftypes.String]",
       "attributes": [
         {
           "name": "enable",
@@ -5927,9 +5883,17 @@
       ],
       "blocks": [
         {
-          "name": "ipv4_deny",
+          "name": "ipv4_access_list",
           "nesting": "list",
           "attributes": [
+            {
+              "name": "action",
+              "type": "string",
+              "required": false,
+              "optional": true,
+              "computed": true,
+              "sensitive": false
+            },
             {
               "name": "enable",
               "type": "bool",
@@ -5965,85 +5929,17 @@
           ]
         },
         {
-          "name": "ipv4_permit",
+          "name": "ipv6_access_list",
           "nesting": "list",
           "attributes": [
             {
-              "name": "enable",
-              "type": "bool",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "filter",
+              "name": "action",
               "type": "string",
               "required": false,
               "optional": true,
               "computed": true,
               "sensitive": false
             },
-            {
-              "name": "filter_ref_type_",
-              "type": "string",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "index",
-              "type": "int64",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            }
-          ]
-        },
-        {
-          "name": "ipv6_deny",
-          "nesting": "list",
-          "attributes": [
-            {
-              "name": "enable",
-              "type": "bool",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "filter",
-              "type": "string",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "filter_ref_type_",
-              "type": "string",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            },
-            {
-              "name": "index",
-              "type": "int64",
-              "required": false,
-              "optional": true,
-              "computed": true,
-              "sensitive": false
-            }
-          ]
-        },
-        {
-          "name": "ipv6_permit",
-          "nesting": "list",
-          "attributes": [
             {
               "name": "enable",
               "type": "bool",

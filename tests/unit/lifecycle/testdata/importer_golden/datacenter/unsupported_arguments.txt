@@ -8,7 +8,6 @@ The Verity API returned arguments that this provider version does not support. T
   verity_gateway: object_properties
   verity_gateway_profile: object_properties
   verity_packet_queue: object_properties
-  verity_pb_routing_acl: ipv_protocol
   verity_service: object_properties.group, object_properties.on_summary
   verity_sfp_breakout: enable
   verity_tenant: object_properties

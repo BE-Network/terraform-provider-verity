@@ -2,32 +2,18 @@
   "port_acl": {
     "cov_pacl": {
       "enable": true,
-      "ipv4_deny": [
+      "ipv4_access_list": [
         {
+          "action": "",
           "enable": true,
           "filter": "",
           "filter_ref_type_": "",
           "index": 1
         }
       ],
-      "ipv4_permit": [
+      "ipv6_access_list": [
         {
-          "enable": true,
-          "filter": "",
-          "filter_ref_type_": "",
-          "index": 1
-        }
-      ],
-      "ipv6_deny": [
-        {
-          "enable": true,
-          "filter": "",
-          "filter_ref_type_": "",
-          "index": 1
-        }
-      ],
-      "ipv6_permit": [
-        {
+          "action": "",
           "enable": true,
           "filter": "",
           "filter_ref_type_": "",

@@ -114,6 +114,9 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 		if field.Kind == spec.FieldKindObject || field.Kind == spec.FieldKindList {
 			r.nullifyOutOfModeMembers(ctx, field, mode, req, resp)
 		}
+		if field.Collection != nil && field.Collection.Strategy == spec.CollectionIndexedServerAssigned {
+			planAssignedIndexes(ctx, field, req, resp)
+		}
 	}
 
 	if req.State.Raw.IsNull() {

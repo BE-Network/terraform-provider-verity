@@ -35,6 +35,8 @@
   "neighbor_as_number": "42",
   "neighbor_ip_address": "",
   "next_hop_self": "true",
+  "policy_based_routing": "",
+  "policy_based_routing_ref_type_": "",
   "remove_private_as": "true",
   "replace_as": "true",
   "source_ip_address": "",

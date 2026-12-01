@@ -15,6 +15,7 @@ resource "verity_service" "Test" {
 	max_downstream_rate_mbps = null
 	max_upstream_rate_mbps = null
 	mst_instance = 0
+	mtu = 1500
 	multicast_management_mode = "flooding"
 	packet_priority = "0"
 	policy_based_routing = ""

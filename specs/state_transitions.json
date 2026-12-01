@@ -18,6 +18,11 @@
           "reason": "API 6.7.0.10 removes enable."
         },
         {
+          "terraform_type": "verity_pb_routing_acl",
+          "expected_state_sha256": "d68b78e6fb6e79ac75f083ffa4d5c56a19ee0b9a2e5f4831c7ae4c80b2e1166d",
+          "reason": "API 6.7.0.17 replaces separate IPv4 and IPv6 permit and deny blocks with indexed access lists carrying an action per entry."
+        },
+        {
           "terraform_type": "verity_plane",
           "expected_state_sha256": "235c1bb8897dc3e5d7c1509f241d817871b054f838e0e9255b652c329089f737",
           "reason": "API 6.7.0.10 removes enable."
@@ -26,6 +31,11 @@
           "terraform_type": "verity_pod",
           "expected_state_sha256": "f7ad1a71c6b83181faf6c1c67fedfb4560edf7f7b5b13e637414bdbf9ef2ab2a",
           "reason": "API 6.7.0.10 removes enable."
+        },
+        {
+          "terraform_type": "verity_port_acl",
+          "expected_state_sha256": "297f42a4633e8584bd22cbd36c9017283593a6986e73d2098dddeaf13ac5db9f",
+          "reason": "API 6.7.0.17 replaces separate IPv4 and IPv6 permit and deny blocks with indexed access lists carrying an action per entry."
         },
         {
           "terraform_type": "verity_rack",

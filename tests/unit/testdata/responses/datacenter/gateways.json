@@ -49,7 +49,9 @@
       "export_route_map_ref_type_": "",
       "object_properties": {
         "group": "test"
-      }
+      },
+      "policy_based_routing": "pbr1",
+      "policy_based_routing_ref_type_": "pb_routing"
     }
   }
 }

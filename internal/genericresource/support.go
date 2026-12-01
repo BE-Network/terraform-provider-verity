@@ -37,8 +37,9 @@ func supportedField(field spec.FieldSpec, containers []spec.FieldKind) error {
 			return fmt.Errorf("%s is a list nested more deeply than inside a singleton, which the engine does not serve", field.APIName)
 		}
 
-		if field.Collection == nil || field.Collection.Strategy != spec.CollectionIndexedPatch {
-			return fmt.Errorf("%s is a list without the indexed_patch strategy, which the engine does not serve", field.APIName)
+		if field.Collection == nil || (field.Collection.Strategy != spec.CollectionIndexedPatch &&
+			(field.Collection.Strategy != spec.CollectionIndexedServerAssigned || nested)) {
+			return fmt.Errorf("%s is a list without the indexed_patch strategy or top-level indexed_server_assigned strategy", field.APIName)
 		}
 		if field.ElementKind != spec.FieldKindObject || len(field.Fields) == 0 {
 			return fmt.Errorf("%s is a list of %s, and the engine serves lists of objects", field.APIName, field.ElementKind)

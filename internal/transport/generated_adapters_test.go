@@ -41,6 +41,37 @@ func TestGeneratedAdapterOmitsAbsentFields(t *testing.T) {
 	}
 }
 
+func TestGeneratedACLAdaptersPreserveIndexedAccessListOperations(t *testing.T) {
+	for _, terraformType := range []string{"verity_port_acl", "verity_pb_routing_acl"} {
+		t.Run(terraformType, func(t *testing.T) {
+			value, err := GeneratedAdapters[terraformType].ResourceValue(WireObject{
+				"ipv4_access_list": List([]WireValue{
+					Object(WireObject{"index": Int64(1), "action": String("deny")}),
+					Object(WireObject{
+						"index": Int64(0), "enable": Bool(false),
+						"action": String("permit"), "filter": String("v4"), "filter_ref_type_": String("ipv4_filter"),
+					}),
+					Object(WireObject{"index": Int64(2)}),
+				}),
+				"ipv6_access_list": List([]WireValue{
+					Object(WireObject{"index": Int64(1), "action": String("permit")}),
+				}),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := json.Marshal(value)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := `{"ipv4_access_list":[{"action":"deny","index":1},{"action":"permit","enable":false,"filter":"v4","filter_ref_type_":"ipv4_filter","index":0},{"index":2}],"ipv6_access_list":[{"action":"permit","index":1}]}`
+			if string(got) != want {
+				t.Fatalf("ACL wire JSON = %s, want %s", got, want)
+			}
+		})
+	}
+}
+
 func TestWireObjectPreservesExplicitNull(t *testing.T) {
 	encoded, err := json.Marshal(WireObject{"nullable_field": Null()})
 	if err != nil {

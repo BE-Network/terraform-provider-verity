@@ -13,29 +13,17 @@ resource "verity_pb_routing_acl" "example" {
   ip_version = ""
   next_hop_ips = ""
 
-  ipv4_deny {
+  ipv4_access_list {
     index = 1
+    action = ""
     enable = false
     filter = ""
     filter_ref_type_ = "ipv4_filter"
   }
 
-  ipv4_permit {
+  ipv6_access_list {
     index = 1
-    enable = false
-    filter = ""
-    filter_ref_type_ = "ipv4_filter"
-  }
-
-  ipv6_deny {
-    index = 1
-    enable = false
-    filter = ""
-    filter_ref_type_ = "ipv6_filter"
-  }
-
-  ipv6_permit {
-    index = 1
+    action = ""
     enable = false
     filter = ""
     filter_ref_type_ = "ipv6_filter"
@@ -53,26 +41,18 @@ resource "verity_pb_routing_acl" "example" {
 
 * `enable` (Boolean) - Enable object.
 * `ip_version` (String) - IPv4 or IPv6.
-* `ipv4_deny` (Block List) - IPv4 deny filters. Entries are matched by `index`.
+* `ipv4_access_list` (Block List) - Ordered IPv4 access list. Entries are matched by `index`.
+  * `action` (String) - Action to take when the rule matches. Use "permit" or "deny". The API defaults to "permit" for new entries.
   * `enable` (Boolean) - Enable.
   * `filter` (String) - Filter. Set together with `filter_ref_type_`.
   * `filter_ref_type_` (String) - Object type for filter field.
-  * `index` (Integer) - The index identifying the object. Zero if you want to add an object to the list.
-* `ipv4_permit` (Block List) - IPv4 permit filters. Entries are matched by `index`.
+  * `index` (Integer) - Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.
+* `ipv6_access_list` (Block List) - Ordered IPv6 access list. Entries are matched by `index`.
+  * `action` (String) - Action to take when the rule matches. Use "permit" or "deny". The API defaults to "permit" for new entries.
   * `enable` (Boolean) - Enable.
   * `filter` (String) - Filter. Set together with `filter_ref_type_`.
   * `filter_ref_type_` (String) - Object type for filter field.
-  * `index` (Integer) - The index identifying the object. Zero if you want to add an object to the list.
-* `ipv6_deny` (Block List) - IPv6 deny filters. Entries are matched by `index`.
-  * `enable` (Boolean) - Enable.
-  * `filter` (String) - Filter. Set together with `filter_ref_type_`.
-  * `filter_ref_type_` (String) - Object type for filter field.
-  * `index` (Integer) - The index identifying the object. Zero if you want to add an object to the list.
-* `ipv6_permit` (Block List) - IPv6 permit filters. Entries are matched by `index`.
-  * `enable` (Boolean) - Enable.
-  * `filter` (String) - Filter. Set together with `filter_ref_type_`.
-  * `filter_ref_type_` (String) - Object type for filter field.
-  * `index` (Integer) - The index identifying the object. Zero if you want to add an object to the list.
+  * `index` (Integer) - Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.
 * `next_hop_ips` (String) - Next hop IP addresses.
 
 ## Reference Fields
@@ -81,10 +61,8 @@ A reference names another Verity object. Set the reference and its type field to
 
 | Field | Type field | Allowed types |
 | --- | --- | --- |
-| `ipv4_deny.filter` | `filter_ref_type_` | `ipv4_filter` |
-| `ipv4_permit.filter` | `filter_ref_type_` | `ipv4_filter` |
-| `ipv6_deny.filter` | `filter_ref_type_` | `ipv6_filter` |
-| `ipv6_permit.filter` | `filter_ref_type_` | `ipv6_filter` |
+| `ipv4_access_list.filter` | `filter_ref_type_` | `ipv4_filter` |
+| `ipv6_access_list.filter` | `filter_ref_type_` | `ipv6_filter` |
 
 ## Import
 

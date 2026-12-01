@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -416,6 +417,15 @@ func (ms *MockServer) applyPutState(path string, body map[string]interface{}, qu
 		}
 		for resourceName, data := range resources {
 			ms.resourceState[path][wrapperKey][resourceName] = deepCopy(data)
+			if path == "/api/portacls" || path == "/api/policybasedroutingacl" {
+				if object, ok := ms.resourceState[path][wrapperKey][resourceName].(map[string]interface{}); ok {
+					for _, field := range []string{"ipv4_access_list", "ipv6_access_list"} {
+						if entries, ok := object[field].([]interface{}); ok {
+							object[field] = mergeIndexedArray(nil, entries)
+						}
+					}
+				}
+			}
 		}
 
 		if path == "/api/acls" && wrapperKey == "ip_filter" {
@@ -588,8 +598,9 @@ func mergeIndexedArray(existing, patch []interface{}) []interface{} {
 				}
 				next++
 			}
-			m["index"] = next
-			indexMap[next] = m
+			assigned := maps.Clone(m)
+			assigned["index"] = next
+			indexMap[next] = assigned
 		} else {
 
 			indexMap[idx] = m

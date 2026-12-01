@@ -44,6 +44,8 @@ resource "verity_gateway" "example" {
   neighbor_as_number = null
   neighbor_ip_address = ""
   next_hop_self = false
+  policy_based_routing = ""
+  policy_based_routing_ref_type_ = "pb_routing"
   remove_private_as = false
   replace_as = false
   source_ip_address = ""
@@ -105,6 +107,8 @@ resource "verity_gateway" "example" {
 * `neighbor_as_number` (Integer) - Autonomous System Number of remote BGP peer. Set it to `null` to clear it.
 * `neighbor_ip_address` (String) - IP address of remote BGP peer.
 * `next_hop_self` (Boolean) - Optional attribute that disables the normal BGP calculation of next-hops for advertised routes and instead sets the next-hops for advertised routes to the IP address of the switch itself.
+* `policy_based_routing` (String) - Policy Based Routing. Set together with `policy_based_routing_ref_type_`.
+* `policy_based_routing_ref_type_` (String) - Object type for policy_based_routing field.
 * `remove_private_as` (Boolean) - Remove all private AS numbers from AS-PATH attributes for routes advertised through this BGP gateway.
 * `replace_as` (Boolean) - Prepend only Local AS in updates to EBGP peers.
 * `source_ip_address` (String) - Source IP address used to override the default source address calculation for BGP TCP session.
@@ -128,6 +132,7 @@ A reference names another Verity object. Set the reference and its type field to
 | `export_route_map` | `export_route_map_ref_type_` | `route_map` |
 | `fabric` | `fabric_ref_type_` | `fabric` |
 | `import_route_map` | `import_route_map_ref_type_` | `route_map` |
+| `policy_based_routing` | `policy_based_routing_ref_type_` | `pb_routing` |
 | `tenant` | `tenant_ref_type_` | `tenant` |
 
 ## Import

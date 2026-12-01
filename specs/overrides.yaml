@@ -1719,13 +1719,17 @@ resources:
         api_kind: boolean
       - api_name: ip_version
         api_kind: string
-      - api_name: ipv4_deny
+      - api_name: ipv4_access_list
         api_kind: array
         api_item_kind: object
         profile: container
-        description: IPv4 deny filters
-        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
+        description: Ordered IPv4 access list.
+        collection: {strategy: indexed_server_assigned, ordering: ordered, identity_field: index}
         fields:
+          - api_name: action
+            api_kind: string
+            description: Action to take when the rule matches. Use "permit" or "deny". The API defaults to "permit" for new entries.
+            update_clear: reject
           - api_name: enable
             api_kind: boolean
           - api_name: filter
@@ -1734,13 +1738,18 @@ resources:
             api_kind: string
           - api_name: index
             api_kind: integer
-      - api_name: ipv4_permit
+            description: Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.
+      - api_name: ipv6_access_list
         api_kind: array
         api_item_kind: object
         profile: container
-        description: IPv4 permit filters
-        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
+        description: Ordered IPv6 access list.
+        collection: {strategy: indexed_server_assigned, ordering: ordered, identity_field: index}
         fields:
+          - api_name: action
+            api_kind: string
+            description: Action to take when the rule matches. Use "permit" or "deny". The API defaults to "permit" for new entries.
+            update_clear: reject
           - api_name: enable
             api_kind: boolean
           - api_name: filter
@@ -1749,36 +1758,7 @@ resources:
             api_kind: string
           - api_name: index
             api_kind: integer
-      - api_name: ipv6_deny
-        api_kind: array
-        api_item_kind: object
-        profile: container
-        description: IPv6 deny filters
-        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
-        fields:
-          - api_name: enable
-            api_kind: boolean
-          - api_name: filter
-            api_kind: string
-          - api_name: filter_ref_type_
-            api_kind: string
-          - api_name: index
-            api_kind: integer
-      - api_name: ipv6_permit
-        api_kind: array
-        api_item_kind: object
-        profile: container
-        description: IPv6 permit filters
-        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
-        fields:
-          - api_name: enable
-            api_kind: boolean
-          - api_name: filter
-            api_kind: string
-          - api_name: filter_ref_type_
-            api_kind: string
-          - api_name: index
-            api_kind: integer
+            description: Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.
       - api_name: name
         api_kind: string
         profile: identity
@@ -1869,13 +1849,17 @@ resources:
     fields:
       - api_name: enable
         api_kind: boolean
-      - api_name: ipv4_deny
+      - api_name: ipv4_access_list
         api_kind: array
         api_item_kind: object
         profile: container
-        description: List of IPv4 deny filters
-        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
+        description: Ordered IPv4 access list.
+        collection: {strategy: indexed_server_assigned, ordering: ordered, identity_field: index}
         fields:
+          - api_name: action
+            api_kind: string
+            description: Action to take when the rule matches. Use "permit" or "deny". The API defaults to "permit" for new entries.
+            update_clear: reject
           - api_name: enable
             api_kind: boolean
           - api_name: filter
@@ -1884,13 +1868,18 @@ resources:
             api_kind: string
           - api_name: index
             api_kind: integer
-      - api_name: ipv4_permit
+            description: Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.
+      - api_name: ipv6_access_list
         api_kind: array
         api_item_kind: object
         profile: container
-        description: List of IPv4 permit filters
-        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
+        description: Ordered IPv6 access list.
+        collection: {strategy: indexed_server_assigned, ordering: ordered, identity_field: index}
         fields:
+          - api_name: action
+            api_kind: string
+            description: Action to take when the rule matches. Use "permit" or "deny". The API defaults to "permit" for new entries.
+            update_clear: reject
           - api_name: enable
             api_kind: boolean
           - api_name: filter
@@ -1899,36 +1888,7 @@ resources:
             api_kind: string
           - api_name: index
             api_kind: integer
-      - api_name: ipv6_deny
-        api_kind: array
-        api_item_kind: object
-        profile: container
-        description: List of IPv6 deny filters
-        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
-        fields:
-          - api_name: enable
-            api_kind: boolean
-          - api_name: filter
-            api_kind: string
-          - api_name: filter_ref_type_
-            api_kind: string
-          - api_name: index
-            api_kind: integer
-      - api_name: ipv6_permit
-        api_kind: array
-        api_item_kind: object
-        profile: container
-        description: List of IPv6 permit filters
-        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
-        fields:
-          - api_name: enable
-            api_kind: boolean
-          - api_name: filter
-            api_kind: string
-          - api_name: filter_ref_type_
-            api_kind: string
-          - api_name: index
-            api_kind: integer
+            description: Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.
       - api_name: name
         api_kind: string
         profile: identity
@@ -2194,7 +2154,6 @@ resources:
         modes: [campus]
       - api_name: mtu
         api_kind: integer
-        modes: [datacenter]
       - api_name: multicast_management_mode
         api_kind: string
         modes: [campus]
@@ -3599,6 +3558,10 @@ resources:
         api_kind: string
       - api_name: next_hop_self
         api_kind: boolean
+      - api_name: policy_based_routing
+        api_kind: string
+      - api_name: policy_based_routing_ref_type_
+        api_kind: string
       - api_name: remove_private_as
         api_kind: boolean
         description: Remove all private AS numbers from AS-PATH attributes for routes advertised through this BGP gateway
