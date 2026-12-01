@@ -2602,6 +2602,14 @@ func (gatewayAdapter) ResourceValue(object WireObject) (interface{}, error) {
 			if err := wireBoolPtr(wire, &value.NextHopSelf); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
+		case "policy_based_routing":
+			if err := wireStringPtr(wire, &value.PolicyBasedRouting); err != nil {
+				return nil, fmt.Errorf("%s: %w", name, err)
+			}
+		case "policy_based_routing_ref_type_":
+			if err := wireStringPtr(wire, &value.PolicyBasedRoutingRefType); err != nil {
+				return nil, fmt.Errorf("%s: %w", name, err)
+			}
 		case "remove_private_as":
 			if err := wireBoolPtr(wire, &value.RemovePrivateAs); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
@@ -3990,20 +3998,12 @@ func (pbRoutingAclAdapter) ResourceValue(object WireObject) (interface{}, error)
 			if err := wireStringPtr(wire, &value.IpVersion); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
-		case "ipv4_deny":
-			if err := pbRoutingAclIpv4DenyValue(wire, &value.Ipv4Deny); err != nil {
+		case "ipv4_access_list":
+			if err := pbRoutingAclIpv4AccessListValue(wire, &value.Ipv4AccessList); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
-		case "ipv4_permit":
-			if err := pbRoutingAclIpv4PermitValue(wire, &value.Ipv4Permit); err != nil {
-				return nil, fmt.Errorf("%s: %w", name, err)
-			}
-		case "ipv6_deny":
-			if err := pbRoutingAclIpv6DenyValue(wire, &value.Ipv6Deny); err != nil {
-				return nil, fmt.Errorf("%s: %w", name, err)
-			}
-		case "ipv6_permit":
-			if err := pbRoutingAclIpv6PermitValue(wire, &value.Ipv6Permit); err != nil {
+		case "ipv6_access_list":
+			if err := pbRoutingAclIpv6AccessListValue(wire, &value.Ipv6AccessList); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
 		case "next_hop_ips":
@@ -4017,20 +4017,24 @@ func (pbRoutingAclAdapter) ResourceValue(object WireObject) (interface{}, error)
 	return value, nil
 }
 
-func pbRoutingAclIpv4DenyValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner) error {
+func pbRoutingAclIpv4AccessListValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner) error {
 	entries, err := wireList(wire)
 	if err != nil {
 		return err
 	}
-	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner, 0, len(entries))
+	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner, 0, len(entries))
 	for position, entry := range entries {
 		members, err := wireObject(entry)
 		if err != nil {
 			return fmt.Errorf("[%d]: %w", position, err)
 		}
-		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner
+		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner
 		for name, member := range members {
 			switch name {
+			case "action":
+				if err := wireStringPtr(member, &value.Action); err != nil {
+					return fmt.Errorf("[%d].%s: %w", position, name, err)
+				}
 			case "enable":
 				if err := wireBoolPtr(member, &value.Enable); err != nil {
 					return fmt.Errorf("[%d].%s: %w", position, name, err)
@@ -4048,7 +4052,7 @@ func pbRoutingAclIpv4DenyValue(wire WireValue, target *[]openapi.Policybasedrout
 					return fmt.Errorf("[%d].%s: %w", position, name, err)
 				}
 			default:
-				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner has no field %q", name)
+				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner has no field %q", name)
 			}
 		}
 		values = append(values, value)
@@ -4057,20 +4061,24 @@ func pbRoutingAclIpv4DenyValue(wire WireValue, target *[]openapi.Policybasedrout
 	return nil
 }
 
-func pbRoutingAclIpv4PermitValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner) error {
+func pbRoutingAclIpv6AccessListValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner) error {
 	entries, err := wireList(wire)
 	if err != nil {
 		return err
 	}
-	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner, 0, len(entries))
+	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner, 0, len(entries))
 	for position, entry := range entries {
 		members, err := wireObject(entry)
 		if err != nil {
 			return fmt.Errorf("[%d]: %w", position, err)
 		}
-		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner
+		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner
 		for name, member := range members {
 			switch name {
+			case "action":
+				if err := wireStringPtr(member, &value.Action); err != nil {
+					return fmt.Errorf("[%d].%s: %w", position, name, err)
+				}
 			case "enable":
 				if err := wireBoolPtr(member, &value.Enable); err != nil {
 					return fmt.Errorf("[%d].%s: %w", position, name, err)
@@ -4088,87 +4096,7 @@ func pbRoutingAclIpv4PermitValue(wire WireValue, target *[]openapi.Policybasedro
 					return fmt.Errorf("[%d].%s: %w", position, name, err)
 				}
 			default:
-				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner has no field %q", name)
-			}
-		}
-		values = append(values, value)
-	}
-	*target = values
-	return nil
-}
-
-func pbRoutingAclIpv6DenyValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner) error {
-	entries, err := wireList(wire)
-	if err != nil {
-		return err
-	}
-	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner, 0, len(entries))
-	for position, entry := range entries {
-		members, err := wireObject(entry)
-		if err != nil {
-			return fmt.Errorf("[%d]: %w", position, err)
-		}
-		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner
-		for name, member := range members {
-			switch name {
-			case "enable":
-				if err := wireBoolPtr(member, &value.Enable); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "filter":
-				if err := wireStringPtr(member, &value.Filter); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "filter_ref_type_":
-				if err := wireStringPtr(member, &value.FilterRefType); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "index":
-				if err := wireInt64Ptr(member, &value.Index); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			default:
-				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner has no field %q", name)
-			}
-		}
-		values = append(values, value)
-	}
-	*target = values
-	return nil
-}
-
-func pbRoutingAclIpv6PermitValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner) error {
-	entries, err := wireList(wire)
-	if err != nil {
-		return err
-	}
-	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner, 0, len(entries))
-	for position, entry := range entries {
-		members, err := wireObject(entry)
-		if err != nil {
-			return fmt.Errorf("[%d]: %w", position, err)
-		}
-		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner
-		for name, member := range members {
-			switch name {
-			case "enable":
-				if err := wireBoolPtr(member, &value.Enable); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "filter":
-				if err := wireStringPtr(member, &value.Filter); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "filter_ref_type_":
-				if err := wireStringPtr(member, &value.FilterRefType); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "index":
-				if err := wireInt64Ptr(member, &value.Index); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			default:
-				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner has no field %q", name)
+				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner has no field %q", name)
 			}
 		}
 		values = append(values, value)
@@ -4289,20 +4217,12 @@ func (portAclAdapter) ResourceValue(object WireObject) (interface{}, error) {
 			if err := wireBoolPtr(wire, &value.Enable); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
-		case "ipv4_deny":
-			if err := portAclIpv4DenyValue(wire, &value.Ipv4Deny); err != nil {
+		case "ipv4_access_list":
+			if err := portAclIpv4AccessListValue(wire, &value.Ipv4AccessList); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
-		case "ipv4_permit":
-			if err := portAclIpv4PermitValue(wire, &value.Ipv4Permit); err != nil {
-				return nil, fmt.Errorf("%s: %w", name, err)
-			}
-		case "ipv6_deny":
-			if err := portAclIpv6DenyValue(wire, &value.Ipv6Deny); err != nil {
-				return nil, fmt.Errorf("%s: %w", name, err)
-			}
-		case "ipv6_permit":
-			if err := portAclIpv6PermitValue(wire, &value.Ipv6Permit); err != nil {
+		case "ipv6_access_list":
+			if err := portAclIpv6AccessListValue(wire, &value.Ipv6AccessList); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
 		default:
@@ -4312,20 +4232,24 @@ func (portAclAdapter) ResourceValue(object WireObject) (interface{}, error) {
 	return value, nil
 }
 
-func portAclIpv4DenyValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner) error {
+func portAclIpv4AccessListValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner) error {
 	entries, err := wireList(wire)
 	if err != nil {
 		return err
 	}
-	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner, 0, len(entries))
+	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner, 0, len(entries))
 	for position, entry := range entries {
 		members, err := wireObject(entry)
 		if err != nil {
 			return fmt.Errorf("[%d]: %w", position, err)
 		}
-		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner
+		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner
 		for name, member := range members {
 			switch name {
+			case "action":
+				if err := wireStringPtr(member, &value.Action); err != nil {
+					return fmt.Errorf("[%d].%s: %w", position, name, err)
+				}
 			case "enable":
 				if err := wireBoolPtr(member, &value.Enable); err != nil {
 					return fmt.Errorf("[%d].%s: %w", position, name, err)
@@ -4343,7 +4267,7 @@ func portAclIpv4DenyValue(wire WireValue, target *[]openapi.Policybasedroutingac
 					return fmt.Errorf("[%d].%s: %w", position, name, err)
 				}
 			default:
-				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner has no field %q", name)
+				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner has no field %q", name)
 			}
 		}
 		values = append(values, value)
@@ -4352,20 +4276,24 @@ func portAclIpv4DenyValue(wire WireValue, target *[]openapi.Policybasedroutingac
 	return nil
 }
 
-func portAclIpv4PermitValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner) error {
+func portAclIpv6AccessListValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner) error {
 	entries, err := wireList(wire)
 	if err != nil {
 		return err
 	}
-	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner, 0, len(entries))
+	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner, 0, len(entries))
 	for position, entry := range entries {
 		members, err := wireObject(entry)
 		if err != nil {
 			return fmt.Errorf("[%d]: %w", position, err)
 		}
-		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner
+		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner
 		for name, member := range members {
 			switch name {
+			case "action":
+				if err := wireStringPtr(member, &value.Action); err != nil {
+					return fmt.Errorf("[%d].%s: %w", position, name, err)
+				}
 			case "enable":
 				if err := wireBoolPtr(member, &value.Enable); err != nil {
 					return fmt.Errorf("[%d].%s: %w", position, name, err)
@@ -4383,87 +4311,7 @@ func portAclIpv4PermitValue(wire WireValue, target *[]openapi.Policybasedrouting
 					return fmt.Errorf("[%d].%s: %w", position, name, err)
 				}
 			default:
-				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner has no field %q", name)
-			}
-		}
-		values = append(values, value)
-	}
-	*target = values
-	return nil
-}
-
-func portAclIpv6DenyValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner) error {
-	entries, err := wireList(wire)
-	if err != nil {
-		return err
-	}
-	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner, 0, len(entries))
-	for position, entry := range entries {
-		members, err := wireObject(entry)
-		if err != nil {
-			return fmt.Errorf("[%d]: %w", position, err)
-		}
-		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner
-		for name, member := range members {
-			switch name {
-			case "enable":
-				if err := wireBoolPtr(member, &value.Enable); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "filter":
-				if err := wireStringPtr(member, &value.Filter); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "filter_ref_type_":
-				if err := wireStringPtr(member, &value.FilterRefType); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "index":
-				if err := wireInt64Ptr(member, &value.Index); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			default:
-				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner has no field %q", name)
-			}
-		}
-		values = append(values, value)
-	}
-	*target = values
-	return nil
-}
-
-func portAclIpv6PermitValue(wire WireValue, target *[]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner) error {
-	entries, err := wireList(wire)
-	if err != nil {
-		return err
-	}
-	values := make([]openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner, 0, len(entries))
-	for position, entry := range entries {
-		members, err := wireObject(entry)
-		if err != nil {
-			return fmt.Errorf("[%d]: %w", position, err)
-		}
-		var value openapi.PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner
-		for name, member := range members {
-			switch name {
-			case "enable":
-				if err := wireBoolPtr(member, &value.Enable); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "filter":
-				if err := wireStringPtr(member, &value.Filter); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "filter_ref_type_":
-				if err := wireStringPtr(member, &value.FilterRefType); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			case "index":
-				if err := wireInt64Ptr(member, &value.Index); err != nil {
-					return fmt.Errorf("[%d].%s: %w", position, name, err)
-				}
-			default:
-				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner has no field %q", name)
+				return fmt.Errorf("PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner has no field %q", name)
 			}
 		}
 		values = append(values, value)

@@ -56,6 +56,16 @@ func createEntry(field spec.FieldSpec, entry map[string]attr.Value, nullables nu
 			object[member.APIName] = wire
 		}
 	}
+	if field.Collection.Strategy == spec.CollectionIndexedServerAssigned {
+		identity, _ := memberNamed(field.Fields, field.Collection.IdentityField)
+		index, supplied := entryIndex(field, entry)
+		if supplied && !entry[identity.TerraformName].IsUnknown() && index <= 0 {
+			return transport.WireValue{}, fmt.Errorf("%s.%s must be positive when configured. Omit it to let Verity assign an index", field.TerraformName, identity.TerraformName)
+		}
+		if index == 0 {
+			object[identity.APIName] = transport.Int64(0)
+		}
+	}
 	return transport.Object(object), nil
 }
 
@@ -194,7 +204,8 @@ func updateList(field spec.FieldSpec, plan, state attr.Value, nullables nullable
 
 func orderedListFromAPI(field spec.FieldSpec, raw interface{}, mode string, prior attr.Value) (attr.Value, error) {
 	decoded, err := listFromAPI(field, raw, mode)
-	if err != nil || field.Collection == nil || field.Collection.IdentityField == "" {
+	if err != nil || field.Collection == nil || field.Collection.IdentityField == "" ||
+		field.Collection.Strategy == spec.CollectionIndexedServerAssigned {
 		return decoded, err
 	}
 	reference, present, err := listEntries(field, prior)

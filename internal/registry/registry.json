@@ -14516,6 +14516,68 @@
         },
         {
           "access": "optional_computed",
+          "api_name": "policy_based_routing",
+          "create_null": "omit",
+          "description": "Policy Based Routing",
+          "kind": "string",
+          "modes": [
+            "datacenter"
+          ],
+          "nullable": false,
+          "reference": {
+            "allowed_types": [
+              "pb_routing"
+            ],
+            "type_field": "policy_based_routing_ref_type_"
+          },
+          "replace": false,
+          "response_absence": "terraform_null",
+          "sensitive": false,
+          "state_ownership": "configuration_or_server",
+          "terraform_name": "policy_based_routing",
+          "unknown_plan": "omit_and_read",
+          "update_clear": "empty_string",
+          "versions": {
+            "max_exclusive": {
+              "major": 6,
+              "minor": 8
+            },
+            "min_inclusive": {
+              "major": 6,
+              "minor": 6
+            }
+          }
+        },
+        {
+          "access": "optional_computed",
+          "api_name": "policy_based_routing_ref_type_",
+          "create_null": "omit",
+          "description": "Object type for policy_based_routing field",
+          "kind": "string",
+          "modes": [
+            "datacenter"
+          ],
+          "nullable": false,
+          "replace": false,
+          "response_absence": "terraform_null",
+          "sensitive": false,
+          "state_ownership": "configuration_or_server",
+          "terraform_name": "policy_based_routing_ref_type_",
+          "unknown_plan": "omit_and_read",
+          "update_clear": "empty_string",
+          "versions": {
+            "max_exclusive": {
+              "major": 6,
+              "minor": 8
+            },
+            "min_inclusive": {
+              "major": 6,
+              "minor": 6
+            }
+          }
+        },
+        {
+          "access": "optional_computed",
           "api_name": "remove_private_as",
           "create_null": "omit",
           "description": "Remove all private AS numbers from AS-PATH attributes for routes advertised through this BGP gateway",
@@ -21171,16 +21233,44 @@
         },
         {
           "access": "optional",
-          "api_name": "ipv4_deny",
+          "api_name": "ipv4_access_list",
           "collection": {
             "identity_field": "index",
             "ordering": "ordered",
-            "strategy": "indexed_patch"
+            "strategy": "indexed_server_assigned"
           },
           "create_null": "omit",
-          "description": "IPv4 deny filters",
+          "description": "Ordered IPv4 access list.",
           "element_kind": "object",
           "fields": [
+            {
+              "access": "optional_computed",
+              "api_name": "action",
+              "create_null": "omit",
+              "description": "Action to take when the rule matches. Use \"permit\" or \"deny\". The API defaults to \"permit\" for new entries.",
+              "kind": "string",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "replace": false,
+              "response_absence": "terraform_null",
+              "sensitive": false,
+              "state_ownership": "configuration_or_server",
+              "terraform_name": "action",
+              "unknown_plan": "omit_and_read",
+              "update_clear": "reject",
+              "versions": {
+                "max_exclusive": {
+                  "major": 6,
+                  "minor": 8
+                },
+                "min_inclusive": {
+                  "major": 6,
+                  "minor": 6
+                }
+              }
+            },
             {
               "access": "optional_computed",
               "api_name": "enable",
@@ -21275,7 +21365,7 @@
               "access": "optional_computed",
               "api_name": "index",
               "create_null": "omit",
-              "description": "The index identifying the object. Zero if you want to add an object to the list.",
+              "description": "Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.",
               "kind": "int64",
               "modes": [
                 "datacenter"
@@ -21309,7 +21399,7 @@
           "response_absence": "terraform_null",
           "sensitive": false,
           "state_ownership": "configuration",
-          "terraform_name": "ipv4_deny",
+          "terraform_name": "ipv4_access_list",
           "unknown_plan": "reject",
           "update_clear": "omit",
           "versions": {
@@ -21325,83 +21415,21 @@
         },
         {
           "access": "optional",
-          "api_name": "ipv4_permit",
+          "api_name": "ipv6_access_list",
           "collection": {
             "identity_field": "index",
             "ordering": "ordered",
-            "strategy": "indexed_patch"
+            "strategy": "indexed_server_assigned"
           },
           "create_null": "omit",
-          "description": "IPv4 permit filters",
+          "description": "Ordered IPv6 access list.",
           "element_kind": "object",
           "fields": [
             {
               "access": "optional_computed",
-              "api_name": "enable",
+              "api_name": "action",
               "create_null": "omit",
-              "description": "Enable",
-              "kind": "bool",
-              "modes": [
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "enable",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "false",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "filter",
-              "create_null": "omit",
-              "description": "Filter",
-              "kind": "string",
-              "modes": [
-                "datacenter"
-              ],
-              "nullable": false,
-              "reference": {
-                "allowed_types": [
-                  "ipv4_filter"
-                ],
-                "type_field": "filter_ref_type_"
-              },
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "filter",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "empty_string",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "filter_ref_type_",
-              "create_null": "omit",
-              "description": "Object type for filter field",
+              "description": "Action to take when the rule matches. Use \"permit\" or \"deny\". The API defaults to \"permit\" for new entries.",
               "kind": "string",
               "modes": [
                 "datacenter"
@@ -21411,9 +21439,9 @@
               "response_absence": "terraform_null",
               "sensitive": false,
               "state_ownership": "configuration_or_server",
-              "terraform_name": "filter_ref_type_",
+              "terraform_name": "action",
               "unknown_plan": "omit_and_read",
-              "update_clear": "empty_string",
+              "update_clear": "reject",
               "versions": {
                 "max_exclusive": {
                   "major": 6,
@@ -21425,70 +21453,6 @@
                 }
               }
             },
-            {
-              "access": "optional_computed",
-              "api_name": "index",
-              "create_null": "omit",
-              "description": "The index identifying the object. Zero if you want to add an object to the list.",
-              "kind": "int64",
-              "modes": [
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "index",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "zero",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            }
-          ],
-          "kind": "list",
-          "modes": [
-            "datacenter"
-          ],
-          "nullable": false,
-          "replace": false,
-          "response_absence": "terraform_null",
-          "sensitive": false,
-          "state_ownership": "configuration",
-          "terraform_name": "ipv4_permit",
-          "unknown_plan": "reject",
-          "update_clear": "omit",
-          "versions": {
-            "max_exclusive": {
-              "major": 6,
-              "minor": 8
-            },
-            "min_inclusive": {
-              "major": 6,
-              "minor": 6
-            }
-          }
-        },
-        {
-          "access": "optional",
-          "api_name": "ipv6_deny",
-          "collection": {
-            "identity_field": "index",
-            "ordering": "ordered",
-            "strategy": "indexed_patch"
-          },
-          "create_null": "omit",
-          "description": "IPv6 deny filters",
-          "element_kind": "object",
-          "fields": [
             {
               "access": "optional_computed",
               "api_name": "enable",
@@ -21583,7 +21547,7 @@
               "access": "optional_computed",
               "api_name": "index",
               "create_null": "omit",
-              "description": "The index identifying the object. Zero if you want to add an object to the list.",
+              "description": "Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.",
               "kind": "int64",
               "modes": [
                 "datacenter"
@@ -21617,161 +21581,7 @@
           "response_absence": "terraform_null",
           "sensitive": false,
           "state_ownership": "configuration",
-          "terraform_name": "ipv6_deny",
-          "unknown_plan": "reject",
-          "update_clear": "omit",
-          "versions": {
-            "max_exclusive": {
-              "major": 6,
-              "minor": 8
-            },
-            "min_inclusive": {
-              "major": 6,
-              "minor": 6
-            }
-          }
-        },
-        {
-          "access": "optional",
-          "api_name": "ipv6_permit",
-          "collection": {
-            "identity_field": "index",
-            "ordering": "ordered",
-            "strategy": "indexed_patch"
-          },
-          "create_null": "omit",
-          "description": "IPv6 permit filters",
-          "element_kind": "object",
-          "fields": [
-            {
-              "access": "optional_computed",
-              "api_name": "enable",
-              "create_null": "omit",
-              "description": "Enable",
-              "kind": "bool",
-              "modes": [
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "enable",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "false",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "filter",
-              "create_null": "omit",
-              "description": "Filter",
-              "kind": "string",
-              "modes": [
-                "datacenter"
-              ],
-              "nullable": false,
-              "reference": {
-                "allowed_types": [
-                  "ipv6_filter"
-                ],
-                "type_field": "filter_ref_type_"
-              },
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "filter",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "empty_string",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "filter_ref_type_",
-              "create_null": "omit",
-              "description": "Object type for filter field",
-              "kind": "string",
-              "modes": [
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "filter_ref_type_",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "empty_string",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "index",
-              "create_null": "omit",
-              "description": "The index identifying the object. Zero if you want to add an object to the list.",
-              "kind": "int64",
-              "modes": [
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "index",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "zero",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            }
-          ],
-          "kind": "list",
-          "modes": [
-            "datacenter"
-          ],
-          "nullable": false,
-          "replace": false,
-          "response_absence": "terraform_null",
-          "sensitive": false,
-          "state_ownership": "configuration",
-          "terraform_name": "ipv6_permit",
+          "terraform_name": "ipv6_access_list",
           "unknown_plan": "reject",
           "update_clear": "omit",
           "versions": {
@@ -22415,16 +22225,45 @@
         },
         {
           "access": "optional",
-          "api_name": "ipv4_deny",
+          "api_name": "ipv4_access_list",
           "collection": {
             "identity_field": "index",
             "ordering": "ordered",
-            "strategy": "indexed_patch"
+            "strategy": "indexed_server_assigned"
           },
           "create_null": "omit",
-          "description": "List of IPv4 deny filters",
+          "description": "Ordered IPv4 access list.",
           "element_kind": "object",
           "fields": [
+            {
+              "access": "optional_computed",
+              "api_name": "action",
+              "create_null": "omit",
+              "description": "Action to take when the rule matches. Use \"permit\" or \"deny\". The API defaults to \"permit\" for new entries.",
+              "kind": "string",
+              "modes": [
+                "campus",
+                "datacenter"
+              ],
+              "nullable": false,
+              "replace": false,
+              "response_absence": "terraform_null",
+              "sensitive": false,
+              "state_ownership": "configuration_or_server",
+              "terraform_name": "action",
+              "unknown_plan": "omit_and_read",
+              "update_clear": "reject",
+              "versions": {
+                "max_exclusive": {
+                  "major": 6,
+                  "minor": 8
+                },
+                "min_inclusive": {
+                  "major": 6,
+                  "minor": 6
+                }
+              }
+            },
             {
               "access": "optional_computed",
               "api_name": "enable",
@@ -22522,7 +22361,7 @@
               "access": "optional_computed",
               "api_name": "index",
               "create_null": "omit",
-              "description": "The index identifying the object. Zero if you want to add an object to the list.",
+              "description": "Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.",
               "kind": "int64",
               "modes": [
                 "campus",
@@ -22558,7 +22397,7 @@
           "response_absence": "terraform_null",
           "sensitive": false,
           "state_ownership": "configuration",
-          "terraform_name": "ipv4_deny",
+          "terraform_name": "ipv4_access_list",
           "unknown_plan": "reject",
           "update_clear": "omit",
           "versions": {
@@ -22574,85 +22413,21 @@
         },
         {
           "access": "optional",
-          "api_name": "ipv4_permit",
+          "api_name": "ipv6_access_list",
           "collection": {
             "identity_field": "index",
             "ordering": "ordered",
-            "strategy": "indexed_patch"
+            "strategy": "indexed_server_assigned"
           },
           "create_null": "omit",
-          "description": "List of IPv4 permit filters",
+          "description": "Ordered IPv6 access list.",
           "element_kind": "object",
           "fields": [
             {
               "access": "optional_computed",
-              "api_name": "enable",
+              "api_name": "action",
               "create_null": "omit",
-              "description": "Enable",
-              "kind": "bool",
-              "modes": [
-                "campus",
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "enable",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "false",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "filter",
-              "create_null": "omit",
-              "description": "Filter",
-              "kind": "string",
-              "modes": [
-                "campus",
-                "datacenter"
-              ],
-              "nullable": false,
-              "reference": {
-                "allowed_types": [
-                  "ipv4_filter"
-                ],
-                "type_field": "filter_ref_type_"
-              },
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "filter",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "empty_string",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "filter_ref_type_",
-              "create_null": "omit",
-              "description": "Object type for filter field",
+              "description": "Action to take when the rule matches. Use \"permit\" or \"deny\". The API defaults to \"permit\" for new entries.",
               "kind": "string",
               "modes": [
                 "campus",
@@ -22663,9 +22438,9 @@
               "response_absence": "terraform_null",
               "sensitive": false,
               "state_ownership": "configuration_or_server",
-              "terraform_name": "filter_ref_type_",
+              "terraform_name": "action",
               "unknown_plan": "omit_and_read",
-              "update_clear": "empty_string",
+              "update_clear": "reject",
               "versions": {
                 "max_exclusive": {
                   "major": 6,
@@ -22677,72 +22452,6 @@
                 }
               }
             },
-            {
-              "access": "optional_computed",
-              "api_name": "index",
-              "create_null": "omit",
-              "description": "The index identifying the object. Zero if you want to add an object to the list.",
-              "kind": "int64",
-              "modes": [
-                "campus",
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "index",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "zero",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            }
-          ],
-          "kind": "list",
-          "modes": [
-            "campus",
-            "datacenter"
-          ],
-          "nullable": false,
-          "replace": false,
-          "response_absence": "terraform_null",
-          "sensitive": false,
-          "state_ownership": "configuration",
-          "terraform_name": "ipv4_permit",
-          "unknown_plan": "reject",
-          "update_clear": "omit",
-          "versions": {
-            "max_exclusive": {
-              "major": 6,
-              "minor": 8
-            },
-            "min_inclusive": {
-              "major": 6,
-              "minor": 6
-            }
-          }
-        },
-        {
-          "access": "optional",
-          "api_name": "ipv6_deny",
-          "collection": {
-            "identity_field": "index",
-            "ordering": "ordered",
-            "strategy": "indexed_patch"
-          },
-          "create_null": "omit",
-          "description": "List of IPv6 deny filters",
-          "element_kind": "object",
-          "fields": [
             {
               "access": "optional_computed",
               "api_name": "enable",
@@ -22840,7 +22549,7 @@
               "access": "optional_computed",
               "api_name": "index",
               "create_null": "omit",
-              "description": "The index identifying the object. Zero if you want to add an object to the list.",
+              "description": "Verity rule index. Omit it when appending a rule to let Verity assign it. Set the current positive index before editing an existing rule.",
               "kind": "int64",
               "modes": [
                 "campus",
@@ -22876,166 +22585,7 @@
           "response_absence": "terraform_null",
           "sensitive": false,
           "state_ownership": "configuration",
-          "terraform_name": "ipv6_deny",
-          "unknown_plan": "reject",
-          "update_clear": "omit",
-          "versions": {
-            "max_exclusive": {
-              "major": 6,
-              "minor": 8
-            },
-            "min_inclusive": {
-              "major": 6,
-              "minor": 6
-            }
-          }
-        },
-        {
-          "access": "optional",
-          "api_name": "ipv6_permit",
-          "collection": {
-            "identity_field": "index",
-            "ordering": "ordered",
-            "strategy": "indexed_patch"
-          },
-          "create_null": "omit",
-          "description": "List of IPv6 permit filters",
-          "element_kind": "object",
-          "fields": [
-            {
-              "access": "optional_computed",
-              "api_name": "enable",
-              "create_null": "omit",
-              "description": "Enable",
-              "kind": "bool",
-              "modes": [
-                "campus",
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "enable",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "false",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "filter",
-              "create_null": "omit",
-              "description": "Filter",
-              "kind": "string",
-              "modes": [
-                "campus",
-                "datacenter"
-              ],
-              "nullable": false,
-              "reference": {
-                "allowed_types": [
-                  "ipv6_filter"
-                ],
-                "type_field": "filter_ref_type_"
-              },
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "filter",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "empty_string",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "filter_ref_type_",
-              "create_null": "omit",
-              "description": "Object type for filter field",
-              "kind": "string",
-              "modes": [
-                "campus",
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "filter_ref_type_",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "empty_string",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            },
-            {
-              "access": "optional_computed",
-              "api_name": "index",
-              "create_null": "omit",
-              "description": "The index identifying the object. Zero if you want to add an object to the list.",
-              "kind": "int64",
-              "modes": [
-                "campus",
-                "datacenter"
-              ],
-              "nullable": false,
-              "replace": false,
-              "response_absence": "terraform_null",
-              "sensitive": false,
-              "state_ownership": "configuration_or_server",
-              "terraform_name": "index",
-              "unknown_plan": "omit_and_read",
-              "update_clear": "zero",
-              "versions": {
-                "max_exclusive": {
-                  "major": 6,
-                  "minor": 8
-                },
-                "min_inclusive": {
-                  "major": 6,
-                  "minor": 6
-                }
-              }
-            }
-          ],
-          "kind": "list",
-          "modes": [
-            "campus",
-            "datacenter"
-          ],
-          "nullable": false,
-          "replace": false,
-          "response_absence": "terraform_null",
-          "sensitive": false,
-          "state_ownership": "configuration",
-          "terraform_name": "ipv6_permit",
+          "terraform_name": "ipv6_access_list",
           "unknown_plan": "reject",
           "update_clear": "omit",
           "versions": {
@@ -25684,6 +25234,7 @@
           "description": "MTU (Maximum Transmission Unit) The size used by a switch to determine when large packets must be broken up into smaller packets for delivery. If mismatched within a single vlan network, can cause dropped packets.",
           "kind": "int64",
           "modes": [
+            "campus",
             "datacenter"
           ],
           "nullable": true,

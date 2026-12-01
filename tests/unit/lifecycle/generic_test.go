@@ -1731,3 +1731,42 @@ resource %q "test" {
 		})
 	}
 }
+
+func TestCampusServiceMTUCanBeSetAndCleared(t *testing.T) {
+	ms := mock.NewMockServer("campus")
+	defer ms.Close()
+	config := func(mtu string) string {
+		return mock.ProviderConfig(ms.URL(), "campus") + fmt.Sprintf(`
+resource "verity_service" "test" {
+  name = "campus-mtu-test"
+  mtu = %s
+}
+`, mtu)
+	}
+	create, clear := config("1500"), config("null")
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: mock.ProtoV6ProviderFactories(),
+		Steps: []resource.TestStep{
+			{
+				PreConfig: func() { mock.WriteTFConfig(t, ms.URL(), create) },
+				Config:    create,
+				Check:     resource.TestCheckResourceAttr("verity_service.test", "mtu", "1500"),
+			},
+			{
+				PreConfig: func() { mock.WriteTFConfig(t, ms.URL(), clear) },
+				Config:    clear,
+				Check:     resource.TestCheckNoResourceAttr("verity_service.test", "mtu"),
+			},
+		},
+	})
+	puts := ms.GetRequestsByMethodAndPath("PUT", "/api/services")
+	if len(puts) != 1 {
+		t.Fatalf("got %d PUT requests, want one", len(puts))
+	}
+	mock.AssertFieldEquals(t, puts[0].Body, "service.campus-mtu-test.mtu", 1500)
+	patches := ms.GetRequestsByMethodAndPath("PATCH", "/api/services")
+	if len(patches) != 1 {
+		t.Fatalf("got %d PATCH requests, want one", len(patches))
+	}
+	mock.AssertFieldNull(t, patches[0].Body, "service.campus-mtu-test.mtu")
+}

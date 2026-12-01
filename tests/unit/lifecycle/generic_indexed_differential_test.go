@@ -170,3 +170,162 @@ func canonicalUnordered(t *testing.T, body map[string]interface{}) string {
 	}
 	return string(encoded)
 }
+
+func TestAccessListAppendsWithServerAssignedIndex(t *testing.T) {
+	const first = `
+  ipv4_access_list {
+    action = "deny"
+  }
+`
+	const second = `
+  ipv4_access_list {
+    action = "permit"
+  }
+`
+	for _, resource := range []struct {
+		terraformType string
+		apiKey        string
+	}{
+		{"verity_port_acl", "port_acl"},
+		{"verity_pb_routing_acl", "pb_routing_acl"},
+	} {
+		t.Run(resource.terraformType, func(t *testing.T) {
+			config := func(rules string) string {
+				return fmt.Sprintf("resource %q \"test\" {\n  name = \"access-list-test\"\n%s}\n", resource.terraformType, rules)
+			}
+			requests := runLifecycle(t, resource.terraformType, config(first), config(first+second))
+			want := fmt.Sprintf(`{%q:{"access-list-test":{"ipv4_access_list":[{"action":"permit","index":0}]}}}`, resource.apiKey)
+			if got := canonical(t, requests["PATCH"]); got != want {
+				t.Fatalf("PATCH = %s, want %s", got, want)
+			}
+		})
+	}
+}
+
+func TestAccessListCanRemoveAndAppendInSameApply(t *testing.T) {
+	const oldRule = "  ipv4_access_list {\n    index = 1\n    action = \"deny\"\n  }\n"
+	const retained = "  ipv4_access_list {\n    index = 2\n    action = \"permit\"\n  }\n"
+	const newRule = "  ipv4_access_list {\n    action = \"deny\"\n  }\n"
+	for _, resource := range []struct {
+		terraformType string
+		apiKey        string
+	}{
+		{"verity_port_acl", "port_acl"},
+		{"verity_pb_routing_acl", "pb_routing_acl"},
+	} {
+		t.Run(resource.terraformType, func(t *testing.T) {
+			config := func(rules string) string {
+				return fmt.Sprintf("resource %q \"test\" {\n  name = \"access-list-test\"\n%s}\n", resource.terraformType, rules)
+			}
+			requests := runLifecycle(t, resource.terraformType, config(oldRule+retained), config(retained+newRule))
+			want := fmt.Sprintf(`{%q:{"access-list-test":{"ipv4_access_list":[{"action":"deny","index":0},{"index":1}]}}}`, resource.apiKey)
+			if got := canonical(t, requests["PATCH"]); got != want {
+				t.Fatalf("PATCH = %s, want %s", got, want)
+			}
+		})
+	}
+}
+
+func TestAccessListTrailingReplacementNeedsFreshExplicitIndex(t *testing.T) {
+	const retained = "  ipv4_access_list {\n    index = 1\n    action = \"deny\"\n  }\n"
+	const removed = "  ipv4_access_list {\n    index = 2\n    action = \"permit\"\n  }\n"
+	const newRule = "    action = \"permit\"\n    filter = \"replacement\"\n    filter_ref_type_ = \"ipv4_filter\"\n  }\n"
+	for _, resource := range []struct {
+		terraformType string
+		apiKey        string
+	}{
+		{"verity_port_acl", "port_acl"},
+		{"verity_pb_routing_acl", "pb_routing_acl"},
+	} {
+		t.Run(resource.terraformType, func(t *testing.T) {
+			config := func(rules string) string {
+				return fmt.Sprintf("resource %q \"test\" {\n  name = \"access-list-test\"\n%s}\n", resource.terraformType, rules)
+			}
+			create := config(retained + removed)
+			t.Run("omitted index", func(t *testing.T) {
+				requests := runLifecycle(t, resource.terraformType, create, config(retained+"  ipv4_access_list {\n"+newRule),
+					lifecycleOutcome{applyError: regexp.MustCompile(`(?s)Ambiguous ACL rule index.*fresh\s+explicit\s+index`)})
+				if request := requests["PATCH"]; request != nil {
+					t.Fatalf("ambiguous replacement sent a PATCH: %s", canonical(t, request))
+				}
+			})
+			t.Run("fresh explicit index", func(t *testing.T) {
+				requests := runLifecycle(t, resource.terraformType, create, config(retained+"  ipv4_access_list {\n    index = 3\n"+newRule))
+				want := fmt.Sprintf(`{%q:{"access-list-test":{"ipv4_access_list":[{"action":"permit","filter":"replacement","filter_ref_type_":"ipv4_filter","index":3},{"index":2}]}}}`, resource.apiKey)
+				if got := canonical(t, requests["PATCH"]); got != want {
+					t.Fatalf("PATCH = %s, want %s", got, want)
+				}
+			})
+		})
+	}
+}
+
+func TestAccessListRejectsUnsafePlacementAndExplicitZero(t *testing.T) {
+	const first = "  ipv4_access_list {\n    index = 1\n    action = \"deny\"\n  }\n"
+	const second = "  ipv4_access_list {\n    index = 2\n    action = \"permit\"\n  }\n"
+	const zero = "  ipv4_access_list {\n    index = 0\n    action = \"permit\"\n  }\n"
+	const omitted = "  ipv4_access_list {\n    action = \"deny\"\n  }\n"
+	config := func(rules string) string {
+		return "resource \"verity_port_acl\" \"test\" {\n  name = \"access-list-test\"\n" + rules + "}\n"
+	}
+	for _, tc := range []struct {
+		name       string
+		prior      string
+		rules      string
+		diagnostic string
+	}{
+		{"reorder", first + second, second + first, "Unsupported ACL rule reorder"},
+		{"prepend explicit index", first, second + first, "Unsupported ACL rule reorder"},
+		{"append lower explicit index", second, second + first, "Unsupported ACL rule placement"},
+		{"append with earlier vacant index", second, second + omitted, "An earlier index is vacant"},
+		{"zero", first + second, first + second + zero, "Invalid ACL rule index"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			requests := runLifecycle(t, "verity_port_acl", config(tc.prior), config(tc.rules),
+				lifecycleOutcome{applyError: regexp.MustCompile(tc.diagnostic)})
+			if request := requests["PATCH"]; request != nil {
+				t.Fatalf("an invalid change wrote a PATCH: %s", canonical(t, request))
+			}
+		})
+	}
+}
+
+func TestAccessListPatchUpdatesActionAndRemovesByIndex(t *testing.T) {
+	for _, resource := range []struct {
+		terraformType string
+		apiKey        string
+	}{
+		{"verity_port_acl", "port_acl"},
+		{"verity_pb_routing_acl", "pb_routing_acl"},
+	} {
+		t.Run(resource.terraformType, func(t *testing.T) {
+			create := fmt.Sprintf(`
+resource %q "test" {
+  name = "access-list-test"
+  ipv4_access_list {
+    index = 1
+    action = "deny"
+  }
+  ipv4_access_list {
+    index = 2
+    action = "permit"
+  }
+}
+`, resource.terraformType)
+			update := fmt.Sprintf(`
+resource %q "test" {
+  name = "access-list-test"
+  ipv4_access_list {
+    index = 1
+    action = "permit"
+  }
+}
+`, resource.terraformType)
+			requests := runLifecycle(t, resource.terraformType, create, update)
+			want := fmt.Sprintf(`{%q:{"access-list-test":{"ipv4_access_list":[{"action":"permit","index":1},{"index":2}]}}}`, resource.apiKey)
+			if got := canonical(t, requests["PATCH"]); got != want {
+				t.Fatalf("PATCH = %s, want %s", got, want)
+			}
+		})
+	}
+}

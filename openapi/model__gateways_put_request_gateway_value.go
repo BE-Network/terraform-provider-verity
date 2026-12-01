@@ -89,6 +89,10 @@ type GatewaysPutRequestGatewayValue struct {
 	NeighborIpAddress *string `json:"neighbor_ip_address,omitempty"`
 	// Optional attribute that disables the normal BGP calculation of next-hops for advertised routes and instead sets the next-hops for advertised routes to the IP address of the switch itself.
 	NextHopSelf *bool `json:"next_hop_self,omitempty"`
+	// Policy Based Routing
+	PolicyBasedRouting *string `json:"policy_based_routing,omitempty"`
+	// Object type for policy_based_routing field
+	PolicyBasedRoutingRefType *string `json:"policy_based_routing_ref_type_,omitempty"`
 	// Remove all private AS numbers from AS-PATH attributes for routes advertised through this BGP gateway.
 	RemovePrivateAs *bool `json:"remove_private_as,omitempty"`
 	// Prepend only Local AS in updates to EBGP peers.
@@ -168,6 +172,8 @@ func NewGatewaysPutRequestGatewayValue() *GatewaysPutRequestGatewayValue {
 	this.NeighborIpAddress = &neighborIpAddress
 	var nextHopSelf bool = false
 	this.NextHopSelf = &nextHopSelf
+	var policyBasedRouting string = ""
+	this.PolicyBasedRouting = &policyBasedRouting
 	var removePrivateAs bool = false
 	this.RemovePrivateAs = &removePrivateAs
 	var replaceAs bool = false
@@ -244,6 +250,8 @@ func NewGatewaysPutRequestGatewayValueWithDefaults() *GatewaysPutRequestGatewayV
 	this.NeighborIpAddress = &neighborIpAddress
 	var nextHopSelf bool = false
 	this.NextHopSelf = &nextHopSelf
+	var policyBasedRouting string = ""
+	this.PolicyBasedRouting = &policyBasedRouting
 	var removePrivateAs bool = false
 	this.RemovePrivateAs = &removePrivateAs
 	var replaceAs bool = false
@@ -1533,6 +1541,70 @@ func (o *GatewaysPutRequestGatewayValue) SetNextHopSelf(v bool) {
 	o.NextHopSelf = &v
 }
 
+// GetPolicyBasedRouting returns the PolicyBasedRouting field value if set, zero value otherwise.
+func (o *GatewaysPutRequestGatewayValue) GetPolicyBasedRouting() string {
+	if o == nil || IsNil(o.PolicyBasedRouting) {
+		var ret string
+		return ret
+	}
+	return *o.PolicyBasedRouting
+}
+
+// GetPolicyBasedRoutingOk returns a tuple with the PolicyBasedRouting field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GatewaysPutRequestGatewayValue) GetPolicyBasedRoutingOk() (*string, bool) {
+	if o == nil || IsNil(o.PolicyBasedRouting) {
+		return nil, false
+	}
+	return o.PolicyBasedRouting, true
+}
+
+// HasPolicyBasedRouting returns a boolean if a field has been set.
+func (o *GatewaysPutRequestGatewayValue) HasPolicyBasedRouting() bool {
+	if o != nil && !IsNil(o.PolicyBasedRouting) {
+		return true
+	}
+
+	return false
+}
+
+// SetPolicyBasedRouting gets a reference to the given string and assigns it to the PolicyBasedRouting field.
+func (o *GatewaysPutRequestGatewayValue) SetPolicyBasedRouting(v string) {
+	o.PolicyBasedRouting = &v
+}
+
+// GetPolicyBasedRoutingRefType returns the PolicyBasedRoutingRefType field value if set, zero value otherwise.
+func (o *GatewaysPutRequestGatewayValue) GetPolicyBasedRoutingRefType() string {
+	if o == nil || IsNil(o.PolicyBasedRoutingRefType) {
+		var ret string
+		return ret
+	}
+	return *o.PolicyBasedRoutingRefType
+}
+
+// GetPolicyBasedRoutingRefTypeOk returns a tuple with the PolicyBasedRoutingRefType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *GatewaysPutRequestGatewayValue) GetPolicyBasedRoutingRefTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.PolicyBasedRoutingRefType) {
+		return nil, false
+	}
+	return o.PolicyBasedRoutingRefType, true
+}
+
+// HasPolicyBasedRoutingRefType returns a boolean if a field has been set.
+func (o *GatewaysPutRequestGatewayValue) HasPolicyBasedRoutingRefType() bool {
+	if o != nil && !IsNil(o.PolicyBasedRoutingRefType) {
+		return true
+	}
+
+	return false
+}
+
+// SetPolicyBasedRoutingRefType gets a reference to the given string and assigns it to the PolicyBasedRoutingRefType field.
+func (o *GatewaysPutRequestGatewayValue) SetPolicyBasedRoutingRefType(v string) {
+	o.PolicyBasedRoutingRefType = &v
+}
+
 // GetRemovePrivateAs returns the RemovePrivateAs field value if set, zero value otherwise.
 func (o *GatewaysPutRequestGatewayValue) GetRemovePrivateAs() bool {
 	if o == nil || IsNil(o.RemovePrivateAs) {
@@ -1903,6 +1975,12 @@ func (o GatewaysPutRequestGatewayValue) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.NextHopSelf) {
 		toSerialize["next_hop_self"] = o.NextHopSelf
+	}
+	if !IsNil(o.PolicyBasedRouting) {
+		toSerialize["policy_based_routing"] = o.PolicyBasedRouting
+	}
+	if !IsNil(o.PolicyBasedRoutingRefType) {
+		toSerialize["policy_based_routing_ref_type_"] = o.PolicyBasedRoutingRefType
 	}
 	if !IsNil(o.RemovePrivateAs) {
 		toSerialize["remove_private_as"] = o.RemovePrivateAs

@@ -6647,7 +6647,7 @@
                             "description": "Type of elements to group",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -6807,10 +6807,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -6820,7 +6818,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17943301688951",
+                                  "default": "17960641048081",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -6836,10 +6834,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -6875,10 +6871,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -8262,9 +8256,18 @@
                             ],
                             "type": "string"
                           },
-                          "ipv4_deny": {
+                          "ipv4_access_list": {
                             "items": {
                               "properties": {
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
+                                  "enum": [
+                                    "deny",
+                                    "permit"
+                                  ],
+                                  "type": "string"
+                                },
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -8291,67 +8294,18 @@
                             },
                             "type": "array"
                           },
-                          "ipv4_permit": {
+                          "ipv6_access_list": {
                             "items": {
                               "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
                                   "enum": [
-                                    "ipv4_filter"
+                                    "deny",
+                                    "permit"
                                   ],
                                   "type": "string"
                                 },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_deny": {
-                            "items": {
-                              "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
-                                  "enum": [
-                                    "ipv6_filter"
-                                  ],
-                                  "type": "string"
-                                },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_permit": {
-                            "items": {
-                              "properties": {
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -8478,9 +8432,18 @@
                             "description": "Enable object.",
                             "type": "boolean"
                           },
-                          "ipv4_deny": {
+                          "ipv4_access_list": {
                             "items": {
                               "properties": {
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
+                                  "enum": [
+                                    "deny",
+                                    "permit"
+                                  ],
+                                  "type": "string"
+                                },
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -8507,67 +8470,18 @@
                             },
                             "type": "array"
                           },
-                          "ipv4_permit": {
+                          "ipv6_access_list": {
                             "items": {
                               "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
                                   "enum": [
-                                    "ipv4_filter"
+                                    "deny",
+                                    "permit"
                                   ],
                                   "type": "string"
                                 },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_deny": {
-                            "items": {
-                              "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
-                                  "enum": [
-                                    "ipv6_filter"
-                                  ],
-                                  "type": "string"
-                                },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_permit": {
-                            "items": {
-                              "properties": {
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -9182,6 +9096,14 @@
                             "default": 0,
                             "description": "MST Instance ID (0-4094)",
                             "maximum": 4094,
+                            "type": "integer"
+                          },
+                          "mtu": {
+                            "default": null,
+                            "description": "MTU (Maximum Transmission Unit) The size used by a switch to determine when large packets must be broken up into smaller packets for delivery. If mismatched within a single vlan network, can cause dropped packets.",
+                            "maximum": 9216,
+                            "minimum": 1312,
+                            "nullable": true,
                             "type": "integer"
                           },
                           "multicast_management_mode": {
@@ -11720,7 +11642,7 @@
                             "description": "Type of elements threshold applies to",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -11857,7 +11779,7 @@
                             "description": "Type of elements to apply thresholds to",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -16257,7 +16179,7 @@
                             "description": "Type of elements to group",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -16417,10 +16339,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -16430,7 +16350,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17943301688951",
+                                  "default": "17960641048081",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -16446,10 +16366,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -16485,10 +16403,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -17872,9 +17788,18 @@
                             ],
                             "type": "string"
                           },
-                          "ipv4_deny": {
+                          "ipv4_access_list": {
                             "items": {
                               "properties": {
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
+                                  "enum": [
+                                    "deny",
+                                    "permit"
+                                  ],
+                                  "type": "string"
+                                },
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -17901,67 +17826,18 @@
                             },
                             "type": "array"
                           },
-                          "ipv4_permit": {
+                          "ipv6_access_list": {
                             "items": {
                               "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
                                   "enum": [
-                                    "ipv4_filter"
+                                    "deny",
+                                    "permit"
                                   ],
                                   "type": "string"
                                 },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_deny": {
-                            "items": {
-                              "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
-                                  "enum": [
-                                    "ipv6_filter"
-                                  ],
-                                  "type": "string"
-                                },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_permit": {
-                            "items": {
-                              "properties": {
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -18088,9 +17964,18 @@
                             "description": "Enable object.",
                             "type": "boolean"
                           },
-                          "ipv4_deny": {
+                          "ipv4_access_list": {
                             "items": {
                               "properties": {
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
+                                  "enum": [
+                                    "deny",
+                                    "permit"
+                                  ],
+                                  "type": "string"
+                                },
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -18117,67 +18002,18 @@
                             },
                             "type": "array"
                           },
-                          "ipv4_permit": {
+                          "ipv6_access_list": {
                             "items": {
                               "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
                                   "enum": [
-                                    "ipv4_filter"
+                                    "deny",
+                                    "permit"
                                   ],
                                   "type": "string"
                                 },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_deny": {
-                            "items": {
-                              "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
-                                  "enum": [
-                                    "ipv6_filter"
-                                  ],
-                                  "type": "string"
-                                },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_permit": {
-                            "items": {
-                              "properties": {
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -18792,6 +18628,14 @@
                             "default": 0,
                             "description": "MST Instance ID (0-4094)",
                             "maximum": 4094,
+                            "type": "integer"
+                          },
+                          "mtu": {
+                            "default": null,
+                            "description": "MTU (Maximum Transmission Unit) The size used by a switch to determine when large packets must be broken up into smaller packets for delivery. If mismatched within a single vlan network, can cause dropped packets.",
+                            "maximum": 9216,
+                            "minimum": 1312,
+                            "nullable": true,
                             "type": "integer"
                           },
                           "multicast_management_mode": {
@@ -21330,7 +21174,7 @@
                             "description": "Type of elements threshold applies to",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -21467,7 +21311,7 @@
                             "description": "Type of elements to apply thresholds to",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -27910,7 +27754,7 @@
                             "description": "Type of elements to group",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -28067,7 +27911,7 @@
                             "description": "Type of elements to group",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -28335,10 +28179,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -28348,7 +28190,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17943301688951",
+                                  "default": "17960641048081",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -28364,10 +28206,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -28403,10 +28243,8 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
-                                    "1.9.1.45",
-                                    "1.9.1.44",
-                                    "1.9.1.43",
-                                    "unmanaged"
+                                    "unmanaged",
+                                    "1.9.1.49"
                                   ],
                                   "type": "string"
                                 },
@@ -31431,9 +31269,18 @@
                             "description": "Enable object.",
                             "type": "boolean"
                           },
-                          "ipv4_deny": {
+                          "ipv4_access_list": {
                             "items": {
                               "properties": {
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
+                                  "enum": [
+                                    "deny",
+                                    "permit"
+                                  ],
+                                  "type": "string"
+                                },
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -31460,67 +31307,18 @@
                             },
                             "type": "array"
                           },
-                          "ipv4_permit": {
+                          "ipv6_access_list": {
                             "items": {
                               "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
                                   "enum": [
-                                    "ipv4_filter"
+                                    "deny",
+                                    "permit"
                                   ],
                                   "type": "string"
                                 },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_deny": {
-                            "items": {
-                              "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
-                                  "enum": [
-                                    "ipv6_filter"
-                                  ],
-                                  "type": "string"
-                                },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_permit": {
-                            "items": {
-                              "properties": {
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -31613,9 +31411,18 @@
                             "description": "Enable object.",
                             "type": "boolean"
                           },
-                          "ipv4_deny": {
+                          "ipv4_access_list": {
                             "items": {
                               "properties": {
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
+                                  "enum": [
+                                    "deny",
+                                    "permit"
+                                  ],
+                                  "type": "string"
+                                },
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -31642,67 +31449,18 @@
                             },
                             "type": "array"
                           },
-                          "ipv4_permit": {
+                          "ipv6_access_list": {
                             "items": {
                               "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
+                                "action": {
+                                  "default": "permit",
+                                  "description": "Action",
                                   "enum": [
-                                    "ipv4_filter"
+                                    "deny",
+                                    "permit"
                                   ],
                                   "type": "string"
                                 },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_deny": {
-                            "items": {
-                              "properties": {
-                                "enable": {
-                                  "default": false,
-                                  "description": "Enable",
-                                  "type": "boolean"
-                                },
-                                "filter": {
-                                  "default": "",
-                                  "description": "Filter",
-                                  "type": "string"
-                                },
-                                "filter_ref_type_": {
-                                  "description": "Object type for filter field",
-                                  "enum": [
-                                    "ipv6_filter"
-                                  ],
-                                  "type": "string"
-                                },
-                                "index": {
-                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
-                                  "type": "integer"
-                                }
-                              },
-                              "type": "object"
-                            },
-                            "type": "array"
-                          },
-                          "ipv6_permit": {
-                            "items": {
-                              "properties": {
                                 "enable": {
                                   "default": false,
                                   "description": "Enable",
@@ -32896,6 +32654,14 @@
                             "maximum": 4094,
                             "type": "integer"
                           },
+                          "mtu": {
+                            "default": null,
+                            "description": "MTU (Maximum Transmission Unit) The size used by a switch to determine when large packets must be broken up into smaller packets for delivery. If mismatched within a single vlan network, can cause dropped packets.",
+                            "maximum": 9216,
+                            "minimum": 1312,
+                            "nullable": true,
+                            "type": "integer"
+                          },
                           "multicast_management_mode": {
                             "default": "flooding",
                             "description": "Determines how undefined handle multicast packet for Service<ul><li>* \"Multicast Flooding (Normal)\" Multicast packets are broadcast</li><li>* \"Multicast Flooding (AVB/PTP/Cobranet)\" Multicast packets are broadcast with special treatment for critical latency packets such as used by AVB, PTP, and Cobranet</li><li>* \"IPTV Filtering (IGMP Snooping)\" Multicast packets are propagated via IGMP Snooping</li><li>* \"IPTV Filtering (IGMP Report/Leave Flooding)\" Multicast packets are propagated via IGMP Snooping. except that IGMP Report/Leave packets are broadcast</li></ul>",
@@ -33075,6 +32841,14 @@
                             "default": 0,
                             "description": "MST Instance ID (0-4094)",
                             "maximum": 4094,
+                            "type": "integer"
+                          },
+                          "mtu": {
+                            "default": null,
+                            "description": "MTU (Maximum Transmission Unit) The size used by a switch to determine when large packets must be broken up into smaller packets for delivery. If mismatched within a single vlan network, can cause dropped packets.",
+                            "maximum": 9216,
+                            "minimum": 1312,
+                            "nullable": true,
                             "type": "integer"
                           },
                           "multicast_management_mode": {
@@ -37088,7 +36862,7 @@
                             "description": "Type of elements to apply thresholds to",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -37271,7 +37045,7 @@
                             "description": "Type of elements to apply thresholds to",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -37712,7 +37486,7 @@
                             "description": "Type of elements threshold applies to",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",
@@ -38047,7 +37821,7 @@
                             "description": "Type of elements threshold applies to",
                             "enum": [
                               "vnc",
-                              "satori",
+                              "monitoring",
                               "device",
                               "sdlc_container",
                               "sdlc",

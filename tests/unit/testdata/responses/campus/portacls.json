@@ -1,7 +1,39 @@
 {
   "port_acl": {
     "ex": {
-      "enable": true
+      "enable": true,
+      "ipv4_access_list": [
+        {
+          "enable": true,
+          "filter": "hello-world-ipv4-filter",
+          "filter_ref_type_": "ipv4_filter",
+          "action": "deny",
+          "index": 1
+        },
+        {
+          "enable": false,
+          "filter": "",
+          "filter_ref_type_": "",
+          "action": "permit",
+          "index": 2
+        }
+      ],
+      "ipv6_access_list": [
+        {
+          "enable": false,
+          "filter": "",
+          "filter_ref_type_": "",
+          "action": "deny",
+          "index": 1
+        },
+        {
+          "enable": false,
+          "filter": "",
+          "filter_ref_type_": "",
+          "action": "permit",
+          "index": 2
+        }
+      ]
     }
   }
 }

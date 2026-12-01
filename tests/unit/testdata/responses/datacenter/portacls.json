@@ -2,42 +2,43 @@
   "port_acl": {
     "Port_acl_1": {
       "enable": true,
-      "ipv6_deny": [
-        {
-          "enable": false,
-          "filter": "ipv6_te",
-          "index": 1,
-          "filter_ref_type_": "ipv6_filter"
-        }
-      ],
-      "ipv6_permit": [
-        {
-          "enable": true,
-          "filter": "ipv6_te",
-          "index": 1,
-          "filter_ref_type_": "ipv6_filter"
-        },
-        {
-          "enable": true,
-          "filter": "OINKER",
-          "index": 2,
-          "filter_ref_type_": "ipv6_filter"
-        }
-      ],
-      "ipv4_permit": [
-        {
-          "enable": true,
-          "filter": "test4",
-          "index": 1,
-          "filter_ref_type_": "ipv4_filter"
-        }
-      ],
-      "ipv4_deny": [
+      "ipv4_access_list": [
         {
           "enable": true,
           "filter": "ipv4_filter",
           "index": 1,
-          "filter_ref_type_": "ipv4_filter"
+          "filter_ref_type_": "ipv4_filter",
+          "action": "deny"
+        },
+        {
+          "enable": true,
+          "filter": "test4",
+          "index": 2,
+          "filter_ref_type_": "ipv4_filter",
+          "action": "permit"
+        }
+      ],
+      "ipv6_access_list": [
+        {
+          "enable": false,
+          "filter": "ipv6_te",
+          "index": 1,
+          "filter_ref_type_": "ipv6_filter",
+          "action": "deny"
+        },
+        {
+          "enable": true,
+          "filter": "ipv6_te",
+          "index": 2,
+          "filter_ref_type_": "ipv6_filter",
+          "action": "permit"
+        },
+        {
+          "enable": true,
+          "filter": "OINKER",
+          "index": 3,
+          "filter_ref_type_": "ipv6_filter",
+          "action": "permit"
         }
       ]
     }

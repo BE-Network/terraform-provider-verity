@@ -21,6 +21,7 @@ records:
 | `verity_spine_plane` | `enable` |
 | `verity_ssp_group` | `enable` |
 | `verity_su` | `enable` |
+| `verity_port_acl`, `verity_pb_routing_acl` | `ipv4_deny`, `ipv4_permit`, `ipv6_deny`, `ipv6_permit` (use `ipv4_access_list` and `ipv6_access_list` with an `action` per rule) |
 
 API 6.7.0.10 also removes `enable` from `verity_fabric_collection`. A fabric
 collection now has no arguments besides `name`: it is an empty object that

@@ -23,7 +23,8 @@
         "group": "nbi",
         "on_summary": true,
         "warn_on_no_external_source": true
-      }
+      },
+      "mtu": 1500
     }
   }
 }

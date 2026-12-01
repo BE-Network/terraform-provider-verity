@@ -1,6 +1,7 @@
 package lifecycle
 
 import (
+	"fmt"
 	"testing"
 
 	fwresource "github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -68,4 +69,22 @@ resource "verity_service" "test" {
 	if got, want := canonical(t, patches[0].Body), `{"service":{"diffsvc":{"vlan":20}}}`; got != want {
 		t.Fatalf("PATCH = %s\nwant %s\nan unconfigured reference pair must not be sent during an unrelated update", got, want)
 	}
+}
+
+func TestGatewayPolicyBasedRoutingCanBeSetAndCleared(t *testing.T) {
+	config := func(name, referenceType string) string {
+		return fmt.Sprintf(`
+resource "verity_gateway" "test" {
+  name = "gateway-pbr-test"
+  policy_based_routing = %q
+  policy_based_routing_ref_type_ = %q
+}
+`, name, referenceType)
+	}
+	requests := runLifecycle(t, "verity_gateway", config("pbr1", "pb_routing"), config("", ""))
+	const prefix = "gateway.gateway-pbr-test."
+	mock.AssertFieldEquals(t, requests["PUT"], prefix+"policy_based_routing", "pbr1")
+	mock.AssertFieldEquals(t, requests["PUT"], prefix+"policy_based_routing_ref_type_", "pb_routing")
+	mock.AssertFieldEquals(t, requests["PATCH"], prefix+"policy_based_routing", "")
+	mock.AssertFieldEquals(t, requests["PATCH"], prefix+"policy_based_routing_ref_type_", "")
 }

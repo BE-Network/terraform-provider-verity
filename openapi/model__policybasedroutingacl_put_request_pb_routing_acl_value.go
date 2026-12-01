@@ -22,11 +22,9 @@ type PolicybasedroutingaclPutRequestPbRoutingAclValue struct {
 	// Enable object.
 	Enable *bool `json:"enable,omitempty"`
 	// IPv4 or IPv6
-	IpVersion  *string                                                         `json:"ip_version,omitempty"`
-	Ipv4Deny   []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner `json:"ipv4_deny,omitempty"`
-	Ipv4Permit []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner `json:"ipv4_permit,omitempty"`
-	Ipv6Deny   []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner `json:"ipv6_deny,omitempty"`
-	Ipv6Permit []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner `json:"ipv6_permit,omitempty"`
+	IpVersion      *string                                                               `json:"ip_version,omitempty"`
+	Ipv4AccessList []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner `json:"ipv4_access_list,omitempty"`
+	Ipv6AccessList []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner `json:"ipv6_access_list,omitempty"`
 	// Next hop IP addresses
 	NextHopIps *string `json:"next_hop_ips,omitempty"`
 }
@@ -124,132 +122,68 @@ func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) SetIpVersion(v string
 	o.IpVersion = &v
 }
 
-// GetIpv4Deny returns the Ipv4Deny field value if set, zero value otherwise.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv4Deny() []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner {
-	if o == nil || IsNil(o.Ipv4Deny) {
-		var ret []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner
+// GetIpv4AccessList returns the Ipv4AccessList field value if set, zero value otherwise.
+func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv4AccessList() []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner {
+	if o == nil || IsNil(o.Ipv4AccessList) {
+		var ret []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner
 		return ret
 	}
-	return o.Ipv4Deny
+	return o.Ipv4AccessList
 }
 
-// GetIpv4DenyOk returns a tuple with the Ipv4Deny field value if set, nil otherwise
+// GetIpv4AccessListOk returns a tuple with the Ipv4AccessList field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv4DenyOk() ([]PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner, bool) {
-	if o == nil || IsNil(o.Ipv4Deny) {
+func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv4AccessListOk() ([]PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner, bool) {
+	if o == nil || IsNil(o.Ipv4AccessList) {
 		return nil, false
 	}
-	return o.Ipv4Deny, true
+	return o.Ipv4AccessList, true
 }
 
-// HasIpv4Deny returns a boolean if a field has been set.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) HasIpv4Deny() bool {
-	if o != nil && !IsNil(o.Ipv4Deny) {
+// HasIpv4AccessList returns a boolean if a field has been set.
+func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) HasIpv4AccessList() bool {
+	if o != nil && !IsNil(o.Ipv4AccessList) {
 		return true
 	}
 
 	return false
 }
 
-// SetIpv4Deny gets a reference to the given []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner and assigns it to the Ipv4Deny field.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) SetIpv4Deny(v []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner) {
-	o.Ipv4Deny = v
+// SetIpv4AccessList gets a reference to the given []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner and assigns it to the Ipv4AccessList field.
+func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) SetIpv4AccessList(v []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4AccessListInner) {
+	o.Ipv4AccessList = v
 }
 
-// GetIpv4Permit returns the Ipv4Permit field value if set, zero value otherwise.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv4Permit() []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner {
-	if o == nil || IsNil(o.Ipv4Permit) {
-		var ret []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner
+// GetIpv6AccessList returns the Ipv6AccessList field value if set, zero value otherwise.
+func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv6AccessList() []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner {
+	if o == nil || IsNil(o.Ipv6AccessList) {
+		var ret []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner
 		return ret
 	}
-	return o.Ipv4Permit
+	return o.Ipv6AccessList
 }
 
-// GetIpv4PermitOk returns a tuple with the Ipv4Permit field value if set, nil otherwise
+// GetIpv6AccessListOk returns a tuple with the Ipv6AccessList field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv4PermitOk() ([]PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner, bool) {
-	if o == nil || IsNil(o.Ipv4Permit) {
+func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv6AccessListOk() ([]PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner, bool) {
+	if o == nil || IsNil(o.Ipv6AccessList) {
 		return nil, false
 	}
-	return o.Ipv4Permit, true
+	return o.Ipv6AccessList, true
 }
 
-// HasIpv4Permit returns a boolean if a field has been set.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) HasIpv4Permit() bool {
-	if o != nil && !IsNil(o.Ipv4Permit) {
+// HasIpv6AccessList returns a boolean if a field has been set.
+func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) HasIpv6AccessList() bool {
+	if o != nil && !IsNil(o.Ipv6AccessList) {
 		return true
 	}
 
 	return false
 }
 
-// SetIpv4Permit gets a reference to the given []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner and assigns it to the Ipv4Permit field.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) SetIpv4Permit(v []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv4DenyInner) {
-	o.Ipv4Permit = v
-}
-
-// GetIpv6Deny returns the Ipv6Deny field value if set, zero value otherwise.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv6Deny() []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner {
-	if o == nil || IsNil(o.Ipv6Deny) {
-		var ret []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner
-		return ret
-	}
-	return o.Ipv6Deny
-}
-
-// GetIpv6DenyOk returns a tuple with the Ipv6Deny field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv6DenyOk() ([]PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner, bool) {
-	if o == nil || IsNil(o.Ipv6Deny) {
-		return nil, false
-	}
-	return o.Ipv6Deny, true
-}
-
-// HasIpv6Deny returns a boolean if a field has been set.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) HasIpv6Deny() bool {
-	if o != nil && !IsNil(o.Ipv6Deny) {
-		return true
-	}
-
-	return false
-}
-
-// SetIpv6Deny gets a reference to the given []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner and assigns it to the Ipv6Deny field.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) SetIpv6Deny(v []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner) {
-	o.Ipv6Deny = v
-}
-
-// GetIpv6Permit returns the Ipv6Permit field value if set, zero value otherwise.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv6Permit() []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner {
-	if o == nil || IsNil(o.Ipv6Permit) {
-		var ret []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner
-		return ret
-	}
-	return o.Ipv6Permit
-}
-
-// GetIpv6PermitOk returns a tuple with the Ipv6Permit field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) GetIpv6PermitOk() ([]PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner, bool) {
-	if o == nil || IsNil(o.Ipv6Permit) {
-		return nil, false
-	}
-	return o.Ipv6Permit, true
-}
-
-// HasIpv6Permit returns a boolean if a field has been set.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) HasIpv6Permit() bool {
-	if o != nil && !IsNil(o.Ipv6Permit) {
-		return true
-	}
-
-	return false
-}
-
-// SetIpv6Permit gets a reference to the given []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner and assigns it to the Ipv6Permit field.
-func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) SetIpv6Permit(v []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6DenyInner) {
-	o.Ipv6Permit = v
+// SetIpv6AccessList gets a reference to the given []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner and assigns it to the Ipv6AccessList field.
+func (o *PolicybasedroutingaclPutRequestPbRoutingAclValue) SetIpv6AccessList(v []PolicybasedroutingaclPutRequestPbRoutingAclValueIpv6AccessListInner) {
+	o.Ipv6AccessList = v
 }
 
 // GetNextHopIps returns the NextHopIps field value if set, zero value otherwise.
@@ -300,17 +234,11 @@ func (o PolicybasedroutingaclPutRequestPbRoutingAclValue) ToMap() (map[string]in
 	if !IsNil(o.IpVersion) {
 		toSerialize["ip_version"] = o.IpVersion
 	}
-	if !IsNil(o.Ipv4Deny) {
-		toSerialize["ipv4_deny"] = o.Ipv4Deny
+	if !IsNil(o.Ipv4AccessList) {
+		toSerialize["ipv4_access_list"] = o.Ipv4AccessList
 	}
-	if !IsNil(o.Ipv4Permit) {
-		toSerialize["ipv4_permit"] = o.Ipv4Permit
-	}
-	if !IsNil(o.Ipv6Deny) {
-		toSerialize["ipv6_deny"] = o.Ipv6Deny
-	}
-	if !IsNil(o.Ipv6Permit) {
-		toSerialize["ipv6_permit"] = o.Ipv6Permit
+	if !IsNil(o.Ipv6AccessList) {
+		toSerialize["ipv6_access_list"] = o.Ipv6AccessList
 	}
 	if !IsNil(o.NextHopIps) {
 		toSerialize["next_hop_ips"] = o.NextHopIps

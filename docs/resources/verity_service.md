@@ -21,6 +21,7 @@ resource "verity_service" "example" {
   max_downstream_rate_mbps = null
   max_upstream_rate_mbps = null
   mst_instance = null
+  mtu = null
   multicast_management_mode = ""
   packet_priority = ""
   tagged_packets = false
@@ -78,7 +79,7 @@ resource "verity_service" "example" {
 * `max_downstream_rate_mbps` (Integer) - Bandwidth allocated per port in the downstream direction. (Max 10000 Mbps). Campus mode only. Set it to `null` to clear it.
 * `max_upstream_rate_mbps` (Integer) - Bandwidth allocated per port in the upstream direction. (Max 10000 Mbps). Campus mode only. Set it to `null` to clear it.
 * `mst_instance` (Integer) - MST Instance ID (0-4094). Campus mode only. Set it to `null` to clear it.
-* `mtu` (Integer) - MTU (Maximum Transmission Unit) The size used by a switch to determine when large packets must be broken up into smaller packets for delivery. If mismatched within a single vlan network, can cause dropped packets. Datacenter mode only. Set it to `null` to clear it.
+* `mtu` (Integer) - MTU (Maximum Transmission Unit) The size used by a switch to determine when large packets must be broken up into smaller packets for delivery. If mismatched within a single vlan network, can cause dropped packets. Set it to `null` to clear it.
 * `multicast_management_mode` (String) - Determines how undefined handle multicast packet for Service "Multicast Flooding (Normal)" Multicast packets are broadcast; "Multicast Flooding (AVB/PTP/Cobranet)" Multicast packets are broadcast with special treatment for critical latency packets such as used by AVB, PTP, and Cobranet; "IPTV Filtering (IGMP Snooping)" Multicast packets are propagated via IGMP Snooping; "IPTV Filtering (IGMP Report/Leave Flooding)" Multicast packets are propagated via IGMP Snooping. except that IGMP Report/Leave packets are broadcast. Campus mode only.
 * `object_properties` (Block) - Object properties for the service. At most one block.
   * `warn_on_no_external_source` (Boolean) - Warn if there is not outbound path for service in SD-Router or a Service Port Profile. Campus mode only.

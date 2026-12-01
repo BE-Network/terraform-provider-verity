@@ -32,6 +32,8 @@ resource "verity_gateway" "gateway_test1" {
 	neighbor_as_number = 12
 	neighbor_ip_address = "8.8.8.8"
 	next_hop_self = false
+	policy_based_routing = "pbr1"
+	policy_based_routing_ref_type_ = "pb_routing"
 	replace_as = false
 	source_ip_address = ""
 	static_routes {
