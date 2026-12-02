@@ -33,39 +33,42 @@ func TestParseDeleteReplyAcceptsKnownShapes(t *testing.T) {
 		"predefined": {
 			body:      replyPredefined,
 			requested: []string{"Save30minutes", "(Device Settings)"},
-			want:      map[string]DeleteBlock{"(Device Settings)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object"}},
+			want:      map[string]DeleteBlock{"(Device Settings)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object", ObjectType: "eth_device_profile"}},
 		},
 		"referenced, referencing objects are not blocked names": {
 			body:      replyReferenced,
 			requested: []string{"Threshold A", "Threshold B", "Threshold C"},
 			want: map[string]DeleteBlock{
-				"Threshold A": {Category: DeleteBlockedReferenced, Reason: "could not be deleted as it was referenced by threshold_group|Group A|"},
-				"Threshold B": {Category: DeleteBlockedReferenced, Reason: "could not be deleted as it was referenced by threshold_group|Group B|"},
+				"Threshold A": {Category: DeleteBlockedReferenced, Reason: "could not be deleted as it was referenced by threshold_group|Group A|", ObjectType: "threshold", Blockers: []DeleteBlocker{{Type: "threshold_group", Name: "Group A"}}},
+				"Threshold B": {Category: DeleteBlockedReferenced, Reason: "could not be deleted as it was referenced by threshold_group|Group B|", ObjectType: "threshold", Blockers: []DeleteBlocker{{Type: "threshold_group", Name: "Group B"}}},
 			},
 		},
 		"in use by GUI sessions": {
 			body:      replyInUse,
 			requested: []string{"Fabric A"},
 			want: map[string]DeleteBlock{"Fabric A": {Category: DeleteBlockedInUse,
-				Reason: "could not be deleted as it is being viewed by users user_state|User State 8| and user_state|User State 18|"}},
+				Reason: "could not be deleted as it is being viewed by users user_state|User State 8| and user_state|User State 18|", ObjectType: "archipelago",
+				Blockers: []DeleteBlocker{{Type: "user_state", Name: "User State 8"}, {Type: "user_state", Name: "User State 18"}}}},
 		},
 		"unresolved reference from an unmanaged object": {
 			body:      replyUnresolved,
 			requested: []string{"Badge A", "Badge B"},
 			want: map[string]DeleteBlock{"Badge A": {Category: DeleteBlockedUnresolved,
-				Reason: `deleting it would leave system_sections "System Sections BlackBox" with a reference to a missing object`}},
+				Reason: `deleting it would leave system_sections "System Sections BlackBox" with a reference to a missing object`, ObjectType: "badges",
+				Blockers: []DeleteBlocker{{Type: "system_sections", Name: "System Sections BlackBox"}}}},
 		},
 		"predefined, single-line format": {
 			body:      replyPredefinedSingle,
 			requested: []string{"(Packet Queue)"},
-			want:      map[string]DeleteBlock{"(Packet Queue)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object"}},
+			want:      map[string]DeleteBlock{"(Packet Queue)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object", ObjectType: "packet_queue"}},
 		},
 		"several categories in one reply": {
 			body:      replyMixed,
 			requested: []string{"(Packet Queue)", "Queue A", "Queue B"},
 			want: map[string]DeleteBlock{
-				"(Packet Queue)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object"},
-				"Queue A":        {Category: DeleteBlockedReferenced, Reason: "could not be deleted as it was referenced by eth_device_profile|Settings A|"},
+				"(Packet Queue)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object", ObjectType: "packet_queue"},
+				"Queue A": {Category: DeleteBlockedReferenced, Reason: "could not be deleted as it was referenced by eth_device_profile|Settings A|", ObjectType: "packet_queue",
+					Blockers: []DeleteBlocker{{Type: "eth_device_profile", Name: "Settings A"}}},
 			},
 		},
 	} {
@@ -78,6 +81,36 @@ func TestParseDeleteReplyAcceptsKnownShapes(t *testing.T) {
 				t.Fatalf("got %#v\nwant %#v", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestParseDeleteReplyKeepsEveryBlocker(t *testing.T) {
+	message := "Object(s) could not be deleted as they are referenced by other objects:\n" +
+		"endpoint|HAagg_4| could not be deleted as it was referenced by pair|AGG_AGG2| and endpoint|PON_Agg_MDF| and endpoint|Cisco_2960S_Stack|\n" +
+		"endpoint|SYSTEST Top of Rack B| could not be deleted as it was referenced by endpoint|NetgearGS510TPP|"
+	got, ok := ParseDeleteReply(message, []string{"HAagg_4", "SYSTEST Top of Rack B", "Other"})
+	if !ok {
+		t.Fatal("the campus reply must be understood")
+	}
+	want := []DeleteBlocker{{Type: "pair", Name: "AGG_AGG2"}, {Type: "endpoint", Name: "PON_Agg_MDF"}, {Type: "endpoint", Name: "Cisco_2960S_Stack"}}
+	if !reflect.DeepEqual(got["HAagg_4"].Blockers, want) || got["HAagg_4"].ObjectType != "endpoint" {
+		t.Fatalf("HAagg_4 = %#v, want blockers %#v", got["HAagg_4"], want)
+	}
+	if b := got["SYSTEST Top of Rack B"].Blockers; len(b) != 1 || b[0] != (DeleteBlocker{Type: "endpoint", Name: "NetgearGS510TPP"}) {
+		t.Fatalf("SYSTEST Top of Rack B blockers = %#v", b)
+	}
+	unresolved := `Cannot resolve object reference: endpoint "SG350X_Stacked" is missing from the database or import payload, but is referenced by static_connections "Static Connections"`
+	got, ok = ParseDeleteReply(unresolved, []string{"SG350X_Stacked", "Other"})
+	if !ok || got["SG350X_Stacked"].ObjectType != "endpoint" || !reflect.DeepEqual(got["SG350X_Stacked"].Blockers, []DeleteBlocker{{Type: "static_connections", Name: "Static Connections"}}) {
+		t.Fatalf("static_connections reply = %#v, %v", got, ok)
+	}
+	for _, broken := range []string{
+		"Object(s) could not be deleted as they are referenced by other objects:\nendpoint|A| could not be deleted as it was referenced by pair|X| or endpoint|Y|",
+		"Object(s) could not be deleted as they are referenced by other objects:\nendpoint|A| could not be deleted as it was referenced by pair|X",
+	} {
+		if _, ok := ParseDeleteReply(broken, []string{"A"}); ok {
+			t.Fatalf("a blocker list that doesn't parse must not be understood: %q", broken)
+		}
 	}
 }
 

@@ -81,9 +81,10 @@ func (m *Manager) createExtractor(resourceType, operationType string) func() (ma
 			}
 			names := make([]string, len(res.Delete))
 			copy(names, res.Delete)
+			claims := m.claimDeleteOperationsLocked(resourceType, names)
 			result := make(map[string]interface{})
 			for _, name := range names {
-				result[name] = true
+				result[name] = claims[name]
 			}
 
 			res.Delete = res.Delete[:0]
@@ -187,9 +188,19 @@ func (m *Manager) createResponseProcessorWithHeaders(config ResourceConfig, oper
 	return func(ctx context.Context, resp *http.Response, operations map[string]interface{}) error {
 		delayTime := ResponseProcessorDelay
 		tflog.Debug(ctx, fmt.Sprintf("Waiting %v for server values to be assigned before fetching %s", delayTime, config.ResourceType))
-		time.Sleep(delayTime)
+		base := context.Background()
+		if operationType == "DELETE" {
+			base = ctx
+		}
+		delay := time.NewTimer(delayTime)
+		select {
+		case <-delay.C:
+		case <-base.Done():
+			delay.Stop()
+			return base.Err()
+		}
 
-		fetchCtx, fetchCancel := context.WithTimeout(context.Background(), OperationTimeout)
+		fetchCtx, fetchCancel := context.WithTimeout(base, OperationTimeout)
 		defer fetchCancel()
 
 		if headers != nil {
