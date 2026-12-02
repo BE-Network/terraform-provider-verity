@@ -136,8 +136,8 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 		return diagnostics
 	}
 
-	if config.OperationType == "DELETE" && len(resourceNames) > MaxDeleteBatchSize {
-		return m.executeBatchedDeleteOperation(ctx, config, operations, resourceNames)
+	if config.OperationType == "DELETE" {
+		return m.deleteWithRounds(ctx, config, resourceNames, operations)
 	}
 
 	var filteredOperations map[string]interface{}
@@ -193,15 +193,6 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 
 	apiResp, opErr := m.sendWithRetries(ctx, config, request)
 
-	if opErr != nil && config.OperationType == "DELETE" {
-		if partialDiags, handled := m.handlePartialDelete(ctx, config, filteredOperations, filteredResourceNames, opErr); handled {
-			if !partialDiags.HasError() {
-				config.UpdateRecentOps()
-			}
-			return partialDiags
-		}
-	}
-
 	if opErr == nil && apiResp != nil && config.ProcessResponse != nil {
 		if processErr := config.ProcessResponse(ctx, apiResp, filteredOperations); processErr != nil {
 			tflog.Warn(ctx, fmt.Sprintf("Post-processing failed for bulk %s %s operation: %v",
@@ -221,124 +212,6 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 
 	config.UpdateRecentOps()
 	return diagnostics
-}
-
-func (m *Manager) executeBatchedDeleteOperation(ctx context.Context, config BulkOperationConfig, operations map[string]interface{}, resourceNames []string) diag.Diagnostics {
-	var diagnostics diag.Diagnostics
-
-	totalResources := len(resourceNames)
-	batchCount := (totalResources + MaxDeleteBatchSize - 1) / MaxDeleteBatchSize
-
-	tflog.Info(ctx, fmt.Sprintf("Splitting bulk %s DELETE into %d batches of max %d resources each (total: %d)",
-		config.ResourceType, batchCount, MaxDeleteBatchSize, totalResources))
-
-	for batchNum := 0; batchNum < batchCount; batchNum++ {
-		start := batchNum * MaxDeleteBatchSize
-		end := start + MaxDeleteBatchSize
-		if end > totalResources {
-			end = totalResources
-		}
-
-		batchNames := resourceNames[start:end]
-		batchOperations := make(map[string]interface{})
-		for _, name := range batchNames {
-			if val, exists := operations[name]; exists {
-				batchOperations[name] = val
-			}
-		}
-
-		tflog.Debug(ctx, fmt.Sprintf("Executing DELETE batch %d/%d for %s", batchNum+1, batchCount, config.ResourceType),
-			map[string]interface{}{
-				"batch_size":     len(batchNames),
-				"resource_names": batchNames,
-			})
-
-		batchConfig := BulkOperationConfig{
-			ResourceType:  config.ResourceType,
-			OperationType: config.OperationType,
-			ExtractOperations: func() (map[string]interface{}, []string) {
-				return batchOperations, batchNames
-			},
-			CheckPreExistence:       config.CheckPreExistence,
-			PrepareRequest:          config.PrepareRequest,
-			PrepareRequestWithError: config.PrepareRequestWithError,
-			ExecuteRequest:          config.ExecuteRequest,
-			ProcessResponse:         config.ProcessResponse,
-			UpdateRecentOps:         func() {},
-		}
-
-		batchDiags, partial := m.executeSingleDeleteBatch(ctx, batchConfig, batchOperations, batchNames)
-		diagnostics.Append(batchDiags...)
-
-		if batchDiags.HasError() && !partial {
-			tflog.Error(ctx, fmt.Sprintf("DELETE batch %d/%d failed for %s, stopping further batches",
-				batchNum+1, batchCount, config.ResourceType))
-			if end < totalResources {
-				m.settleOperations(config.ResourceType, config.OperationType, resourceNames[end:],
-					fmt.Errorf("not sent because %s DELETE batch %d/%d failed: %s", config.ResourceType, batchNum+1, batchCount, firstErrorDetail(batchDiags)), "")
-			}
-			return diagnostics
-		}
-
-		if batchNum < batchCount-1 {
-			time.Sleep(100 * time.Millisecond)
-		}
-	}
-
-	if diagnostics.HasError() {
-		return diagnostics
-	}
-	config.UpdateRecentOps()
-
-	tflog.Info(ctx, fmt.Sprintf("Successfully completed all %d DELETE batches for %s", batchCount, config.ResourceType))
-	return diagnostics
-}
-
-func (m *Manager) executeSingleDeleteBatch(ctx context.Context, config BulkOperationConfig, operations map[string]interface{}, resourceNames []string) (diagnostics diag.Diagnostics, partial bool) {
-
-	tflog.Debug(ctx, fmt.Sprintf("Executing bulk %s %s operation", config.ResourceType, config.OperationType),
-		map[string]interface{}{
-			fmt.Sprintf("%s_count", config.ResourceType): len(operations),
-			fmt.Sprintf("%s_names", config.ResourceType): resourceNames,
-		})
-
-	request, prepareErr := config.prepareRequest(operations)
-	if prepareErr != nil {
-		m.updateOperationStatuses(ctx, config.ResourceType, config.OperationType, resourceNames, prepareErr)
-		diagnostics.AddError(
-			fmt.Sprintf("Failed to prepare bulk %s %s request", config.ResourceType, config.OperationType),
-			prepareErr.Error(),
-		)
-		return diagnostics, false
-	}
-
-	m.markOperationsAsExecuting(config.ResourceType, config.OperationType, resourceNames)
-
-	apiResp, opErr := m.sendWithRetries(ctx, config, request)
-
-	if opErr != nil {
-		if partialDiags, handled := m.handlePartialDelete(ctx, config, operations, resourceNames, opErr); handled {
-			return partialDiags, true
-		}
-	}
-
-	if opErr == nil && apiResp != nil && config.ProcessResponse != nil {
-		if processErr := config.ProcessResponse(ctx, apiResp, operations); processErr != nil {
-			tflog.Warn(ctx, fmt.Sprintf("Post-processing failed for bulk %s %s operation: %v",
-				config.ResourceType, config.OperationType, processErr))
-		}
-	}
-
-	m.updateOperationStatuses(ctx, config.ResourceType, config.OperationType, resourceNames, opErr)
-
-	if opErr != nil {
-		diagnostics.AddError(
-			fmt.Sprintf("Failed to execute bulk %s %s operation", config.ResourceType, config.OperationType),
-			bulkErrorDetail(opErr),
-		)
-	}
-
-	return diagnostics, false
 }
 
 func generateOperationID(resourceType, resourceName, operationType string) string {
@@ -386,6 +259,7 @@ func (m *Manager) WaitForOperation(ctx context.Context, operationID string, time
 
 				elapsed := time.Since(op.ExecutionStartTime)
 				if elapsed >= timeout {
+					op.Abandoned = true
 					m.operationMutex.Unlock()
 					return fmt.Errorf("timeout waiting for operation %s (elapsed %v since execution started)", operationID, elapsed)
 				}
@@ -393,6 +267,11 @@ func (m *Manager) WaitForOperation(ctx context.Context, operationID string, time
 			m.operationMutex.Unlock()
 
 		case <-ctx.Done():
+			m.operationMutex.Lock()
+			if op := m.pendingOperations[operationID]; op != nil {
+				op.Abandoned = true
+			}
+			m.operationMutex.Unlock()
 			return ctx.Err()
 		}
 	}
@@ -864,62 +743,6 @@ func (m *Manager) sendWithRetries(ctx context.Context, config BulkOperationConfi
 			})
 	}
 	return apiResp, opErr
-}
-
-func (m *Manager) handlePartialDelete(ctx context.Context, config BulkOperationConfig, operations map[string]interface{}, names []string, opErr error) (diag.Diagnostics, bool) {
-	blocks, ok := ParseDeleteReply(utils.APIErrorMessage(opErr), names)
-	if !ok {
-		return nil, false
-	}
-
-	var diagnostics diag.Diagnostics
-	var blocked, remaining []string
-	for _, name := range names {
-		block, isBlocked := blocks[name]
-		switch {
-		case !isBlocked:
-			remaining = append(remaining, name)
-		case block.Category == DeleteBlockedPredefined:
-			m.settleOperations(config.ResourceType, config.OperationType, []string{name}, nil,
-				fmt.Sprintf("%s %q is a predefined object and can't be deleted. It was removed from Terraform state only.", config.ResourceType, name))
-		default:
-			m.settleOperations(config.ResourceType, config.OperationType, []string{name},
-				fmt.Errorf("%s %q could not be deleted: %s", config.ResourceType, name, block.Reason), "")
-			blocked = append(blocked, name)
-		}
-	}
-	tflog.Warn(ctx, fmt.Sprintf("Bulk %s DELETE was rejected for specific objects", config.ResourceType), map[string]interface{}{
-		"blocked":   blocked,
-		"retrying":  remaining,
-		"rejection": utils.APIErrorMessage(opErr),
-	})
-
-	if len(remaining) > 0 {
-		retryOperations := make(map[string]interface{}, len(remaining))
-		for _, name := range remaining {
-			retryOperations[name] = operations[name]
-		}
-		request, err := config.prepareRequest(retryOperations)
-		var apiResp *http.Response
-		if err == nil {
-			apiResp, err = m.sendWithRetries(ctx, config, request)
-		}
-		if err == nil && apiResp != nil && config.ProcessResponse != nil {
-			if processErr := config.ProcessResponse(ctx, apiResp, retryOperations); processErr != nil {
-				tflog.Warn(ctx, fmt.Sprintf("Post-processing failed for bulk %s DELETE retry: %v", config.ResourceType, processErr))
-			}
-		}
-		m.settleOperations(config.ResourceType, config.OperationType, remaining, err, "")
-		if err != nil {
-			diagnostics.AddError(fmt.Sprintf("Failed to execute bulk %s DELETE operation", config.ResourceType), bulkErrorDetail(err))
-		}
-	}
-
-	if len(blocked) > 0 {
-		diagnostics.AddError(fmt.Sprintf("Some %s objects could not be deleted", config.ResourceType),
-			fmt.Sprintf("The API rejected deleting: %s", strings.Join(blocked, ", ")))
-	}
-	return diagnostics, true
 }
 
 func firstErrorDetail(diags diag.Diagnostics) string {

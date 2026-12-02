@@ -27,6 +27,7 @@ type Operation struct {
 	Error              error
 	Warning            string
 	ExecutionStartTime time.Time
+	Abandoned          bool
 }
 
 type ResourceExistenceCheck struct {
@@ -135,6 +136,7 @@ var (
 	PostOperationVerificationRetries = parseInt("VERITY_POST_OPERATION_VERIFICATION_RETRIES", 2)
 	PostOperationVerificationBackoff = parseDuration("VERITY_POST_OPERATION_VERIFICATION_BACKOFF", 2500*time.Millisecond)
 	DebounceDelay                    = parseDuration("VERITY_DEBOUNCE_DELAY", 15*time.Second)
+	DeleteDeadline                   = parseDuration("VERITY_DELETE_DEADLINE", 15*time.Minute)
 )
 
 func parseDuration(envVar string, defaultVal time.Duration) time.Duration {

@@ -144,10 +144,10 @@ func (m *Manager) executeBulkWithHeaderSplit(ctx context.Context, resourceType, 
 			m.mutex.Unlock()
 			return diagnostics
 		}
+		claims := m.claimDeleteOperationsLocked(resourceType, res.Delete)
 		originalOperations = make(map[string]interface{})
 		for _, name := range res.Delete {
-
-			originalOperations[name] = struct{}{}
+			originalOperations[name] = claims[name]
 		}
 		res.Delete = res.Delete[:0]
 	}
