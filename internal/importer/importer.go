@@ -20,9 +20,10 @@ import (
 )
 
 type Importer struct {
-	client *openapi.APIClient
-	ctx    context.Context
-	Mode   string
+	client          *openapi.APIClient
+	ctx             context.Context
+	Mode            string
+	AdoptUnresolved bool
 
 	supported   map[string]*SchemaFields
 	unsupported map[string]map[string]bool
@@ -33,6 +34,7 @@ type ResourceConfig struct {
 	StageName        string
 	Fields           []spec.FieldSpec
 	SkipTopLevelKeys map[string]bool
+	Annotations      map[string]resourceAnnotation
 }
 
 type ImportedResource struct {
@@ -42,8 +44,10 @@ type ImportedResource struct {
 }
 
 type ImportResult struct {
-	Files     []string
-	Resources []ImportedResource
+	Files             []string
+	Resources         []ImportedResource
+	IndenturedReport  string
+	IndenturedSummary string
 }
 
 var rootIndexSkipped = map[string]bool{
@@ -103,14 +107,25 @@ func getNaturalSortParts(s string) []interface{} {
 
 func NewImporter(client *openapi.APIClient, mode string) *Importer {
 	return &Importer{
-		client: client,
-		ctx:    context.Background(),
-		Mode:   mode,
+		client:          client,
+		ctx:             context.Background(),
+		Mode:            mode,
+		AdoptUnresolved: os.Getenv(AdoptUnresolvedEnv) == "1",
 	}
 }
 
+type fetchedTask struct {
+	task importTask
+	data map[string]map[string]interface{}
+}
+
+type pendingFile struct {
+	path      string
+	content   string
+	resources []ImportedResource
+}
+
 func (i *Importer) ImportAll(outputDir string) (ImportResult, error) {
-	var result ImportResult
 	if err := os.MkdirAll(outputDir, 0755); err != nil {
 		return ImportResult{}, fmt.Errorf("failed to create output directory: %w", err)
 	}
@@ -125,73 +140,130 @@ func (i *Importer) ImportAll(outputDir string) (ImportResult, error) {
 		return ImportResult{}, err
 	}
 
+	fetched := make([]fetchedTask, 0, len(tasks))
+	inv := inventory{}
 	for _, task := range tasks {
 		tflog.Info(i.ctx, "Importing resource", map[string]interface{}{
 			"resource_name":           task.name,
 			"terraform_resource_type": task.terraformResourceType,
 		})
-
 		data, err := i.fetchResource(task.resource)
 		if err != nil {
 			tflog.Error(i.ctx, "Failed to import resource", map[string]interface{}{"resource_name": task.name, "error": err})
 			return ImportResult{}, fmt.Errorf("failed to import %s: %w", task.name, err)
 		}
-		if len(data) == 0 {
+		inv[task.terraformResourceType] = data
+		fetched = append(fetched, fetchedTask{task: task, data: data})
+	}
+
+	catalog, err := loadCopyCatalog()
+	if err != nil {
+		return ImportResult{}, fmt.Errorf("load system copy policy: %w", err)
+	}
+	mapping, err := readIndenturedMapping(outputDir)
+	if err != nil {
+		return ImportResult{}, fmt.Errorf("import stopped before writing any file: %w", err)
+	}
+	plan, err := classifyIndentured(inv, catalog, mapping, i.AdoptUnresolved)
+	if err != nil {
+		return ImportResult{}, err
+	}
+	annotations := plan.annotations()
+
+	var pending []pendingFile
+	var copyRefs []copyReference
+	for _, item := range fetched {
+		task := item.task
+		if len(item.data) == 0 {
 			tflog.Info(i.ctx, "No data found for resource, skipping TF generation", map[string]interface{}{"resource_name": task.name})
 			continue
 		}
 
-		config, err := i.resourceConfig(task.terraformResourceType)
+		file, references, written, err := i.generateTask(plan, annotations, task, item.data, outputDir)
 		if err != nil {
-			tflog.Error(i.ctx, "No registry entry for terraform type", map[string]interface{}{
-				"resource_name":  task.name,
-				"terraform_type": task.terraformResourceType,
-				"error":          err,
-			})
-			return ImportResult{}, fmt.Errorf("no registry entry for %s: %w", task.terraformResourceType, err)
+			return ImportResult{}, err
 		}
-
-		i.PruneUnsupported(task.terraformResourceType, data)
-
-		tfConfig, resources, err := i.generateResourceTF(data, config)
-		if err != nil {
-			tflog.Error(i.ctx, "Failed to generate Terraform config", map[string]interface{}{"resource_name": task.name, "error": err})
-			return ImportResult{}, fmt.Errorf("failed to generate terraform config for %s: %w", task.name, err)
+		copyRefs = append(copyRefs, references...)
+		if written {
+			pending = append(pending, file)
 		}
-
-		if strings.TrimSpace(tfConfig) == "" {
-			tflog.Info(i.ctx, "Generated TF config is empty, skipping file write", map[string]interface{}{"resource_name": task.name})
-			continue
-		}
-
-		outputFile := filepath.Join(outputDir, fmt.Sprintf("%s.tf", task.name))
-		if err := os.WriteFile(outputFile, []byte(tfConfig), 0644); err != nil {
-			tflog.Error(i.ctx, "Failed to write TF config to file", map[string]interface{}{"resource_name": task.name, "file": outputFile, "error": err})
-			return ImportResult{}, fmt.Errorf("failed to write %s terraform config: %w", task.name, err)
-		}
-		result.Files = append(result.Files, outputFile)
-		result.Resources = append(result.Resources, resources...)
-		tflog.Info(i.ctx, "Successfully wrote TF config for resource", map[string]interface{}{"resource_name": task.name, "file": outputFile})
 	}
-	if err := i.checkStaleResourceFiles(outputDir, result.Files); err != nil {
-		return ImportResult{}, err
+
+	if len(copyRefs) > 0 && !plan.adopt {
+		return ImportResult{}, copyReferenceError(copyRefs)
 	}
+	plan.adoptedRefs = copyRefs
 
 	stagesTF, stages, err := i.generateStagesTF()
 	if err != nil {
 		tflog.Error(i.ctx, "Failed to generate stages TF", map[string]interface{}{"error": err})
 		return ImportResult{}, fmt.Errorf("failed to generate stages: %w", err)
 	}
+	pending = append(pending, pendingFile{path: filepath.Join(outputDir, "stages.tf"), content: stagesTF, resources: stages})
 
-	stagesFile := filepath.Join(outputDir, "stages.tf")
-	if err := os.WriteFile(stagesFile, []byte(stagesTF), 0644); err != nil {
-		tflog.Error(i.ctx, "Failed to write stages TF config", map[string]interface{}{"error": err, "file": stagesFile})
-		return ImportResult{}, fmt.Errorf("failed to write stages terraform config: %w", err)
+	planned := make([]string, 0, len(pending))
+	for _, file := range pending {
+		planned = append(planned, file.path)
 	}
-	result.Files = append(result.Files, stagesFile)
-	result.Resources = append(result.Resources, stages...)
+	if err := i.checkStaleResourceFiles(outputDir, planned); err != nil {
+		return ImportResult{}, err
+	}
 
+	result := ImportResult{IndenturedReport: plan.report(), IndenturedSummary: plan.summary()}
+	for _, file := range pending {
+		if err := os.WriteFile(file.path, []byte(file.content), 0644); err != nil {
+			tflog.Error(i.ctx, "Failed to write TF config to file", map[string]interface{}{"file": file.path, "error": err})
+			return ImportResult{}, fmt.Errorf("failed to write %s: %w", file.path, err)
+		}
+		result.Files = append(result.Files, file.path)
+		result.Resources = append(result.Resources, file.resources...)
+		tflog.Info(i.ctx, "Successfully wrote TF config", map[string]interface{}{"file": file.path})
+	}
 	return result, nil
+}
+
+func (i *Importer) generateTask(plan *indenturedPlan, annotations map[string]resourceAnnotation, task importTask, fetched map[string]map[string]interface{}, outputDir string) (pendingFile, []copyReference, bool, error) {
+	config, err := i.resourceConfig(task.terraformResourceType)
+	if err != nil {
+		tflog.Error(i.ctx, "No registry entry for terraform type", map[string]interface{}{
+			"resource_name":  task.name,
+			"terraform_type": task.terraformResourceType,
+			"error":          err,
+		})
+		return pendingFile{}, nil, false, fmt.Errorf("no registry entry for %s: %w", task.terraformResourceType, err)
+	}
+	config.Annotations = map[string]resourceAnnotation{}
+	if task.terraformResourceType == endpointType {
+		for name, annotation := range annotations {
+			config.Annotations[name] = annotation
+		}
+	}
+
+	data := plan.filter(task.terraformResourceType, fetched)
+	outputFile := filepath.Join(outputDir, fmt.Sprintf("%s.tf", task.name))
+	if len(data) == 0 {
+		return pendingFile{path: outputFile, content: fmt.Sprintf("\n# Every %s object on the system is a system copy (Override Provisioning); see %s.\n", task.terraformResourceType, IndenturedReportFile)}, nil, true, nil
+	}
+
+	i.PruneUnsupported(task.terraformResourceType, data)
+
+	references := plan.writtenCopyReferences(config, task.terraformResourceType, data)
+	for name, comments := range adoptedReferenceComments(references) {
+		annotation := config.Annotations[name]
+		annotation.Comments = append(annotation.Comments, comments...)
+		config.Annotations[name] = annotation
+	}
+
+	tfConfig, resources, err := i.generateResourceTF(data, config)
+	if err != nil {
+		tflog.Error(i.ctx, "Failed to generate Terraform config", map[string]interface{}{"resource_name": task.name, "error": err})
+		return pendingFile{}, nil, false, fmt.Errorf("failed to generate terraform config for %s: %w", task.name, err)
+	}
+	if strings.TrimSpace(tfConfig) == "" {
+		tflog.Info(i.ctx, "Generated TF config is empty, skipping file write", map[string]interface{}{"resource_name": task.name})
+		return pendingFile{}, references, false, nil
+	}
+	return pendingFile{path: outputFile, content: tfConfig, resources: resources}, references, true, nil
 }
 
 type importTask struct {

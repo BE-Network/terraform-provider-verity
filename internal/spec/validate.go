@@ -47,6 +47,11 @@ func (r ResourceSpec) Validate() error {
 	default:
 		return fmt.Errorf("resource %s: unknown create_behavior %q", r.TerraformType, r.CreateBehavior)
 	}
+	switch r.SystemCopies {
+	case SystemCopiesNone, SystemCopiesIndentured:
+	default:
+		return fmt.Errorf("resource %s: unknown system_copies %q", r.TerraformType, r.SystemCopies)
+	}
 	if err := r.API.validate(r.Operations); err != nil {
 		return fmt.Errorf("resource %s: api: %w", r.TerraformType, err)
 	}

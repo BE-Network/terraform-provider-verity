@@ -79,12 +79,19 @@ func unsupportedFieldsWarning(unsupported map[string][]string) string {
 const unsupportedArgumentsFile = "unsupported_arguments.txt"
 
 func writeUnsupportedArgumentsFile(dir, warning string) error {
-	path := filepath.Join(dir, unsupportedArgumentsFile)
 	if warning == "" {
+		return writeReportFile(dir, unsupportedArgumentsFile, "")
+	}
+	return writeReportFile(dir, unsupportedArgumentsFile, warning+"\n")
+}
+
+func writeReportFile(dir, name, content string) error {
+	path := filepath.Join(dir, name)
+	if content == "" {
 		if err := os.Remove(path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}
 		return nil
 	}
-	return os.WriteFile(path, []byte(warning+"\n"), 0644)
+	return os.WriteFile(path, []byte(content), 0644)
 }

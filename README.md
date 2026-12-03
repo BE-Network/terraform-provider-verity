@@ -27,6 +27,7 @@ import output details.
 - [Handling Auto-Assigned Fields](#handling-auto-assigned-fields)
 - [Passwords and Other Secrets](#passwords-and-other-secrets)
 - [Read-Only Port Names](#read-only-port-names)
+- [Override Provisioning Copies (Campus)](#override-provisioning-copies-campus)
 - [Destroying Objects](#destroying-objects)
 - [Unit Tests](#unit-tests)
   - [Test packages](#test-packages)
@@ -633,6 +634,109 @@ imported by older provider versions still contain `port_name` lines; Terraform
 rejects them ("Invalid Configuration for Read-Only Attribute"). Remove those
 lines, or re-import.
 
+## Override Provisioning Copies (Campus)
+
+### How copies come about
+
+In campus mode, a device (ONT) endpoint usually uses a shared bundle. When a
+user clicks "Override Provisioning" on that endpoint in the Verity GUI, Verity
+copies the bundle, and the profiles and settings it references, and points the
+endpoint at the copy. The user's per-device changes go into the copy; the
+shared bundle stays unchanged. Verity calls these copies *indentured* objects.
+
+A copy's name starts with `~`, for example
+`~10G_5 port_indentured_10GRack-1-76_98306_0`
+(`~<original bundle>_indentured_<endpoint>_<n>_<n>`). A name starting with `~`
+is always a copy. The API returns no other marker (`indentured_id` is visible
+only in the GUI), so the provider recognises copies by that prefix. Copies can
+exist on `verity_bundle`, `verity_eth_port_profile`, `verity_device_settings`,
+`verity_device_voice_settings`, `verity_eth_port_settings` and
+`verity_voice_port_profile` (the `system_copies: indentured` policy in
+`specs/overrides.yaml`). Names that contain `_indentured_` but don't start with
+`~` are ordinary objects (left over from a Verity migration, or copies that were
+published and released from their original) and are managed normally.
+
+Only the GUI can create copies: the API rejects `~` in names it creates. So
+Terraform can't restore a copy after a destroy, and the provider doesn't manage
+copies at all. It manages the endpoint, with its original bundle.
+
+### What the importer does
+
+- Every `~` object of those types is left out: no resource block, no import
+  block.
+- An endpoint that uses a copied bundle is written with the **original** bundle,
+  taken from the copy name, plus `ignore_changes` for the bundle reference:
+
+  ```hcl
+  resource "verity_switchpoint" "_10GRack-1-76" {
+      name = "10GRack-1-76"
+      depends_on = [verity_operation_stage.switchpoint_stage]
+      # This endpoint uses the original bundle on re-create. Reapply Override Provisioning in Verity afterward.
+      connected_bundle = "10G_5 port"
+      connected_bundle_ref_type_ = "endpoint_bundle"
+      ...
+      lifecycle {
+          ignore_changes = [connected_bundle, connected_bundle_ref_type_]
+      }
+  }
+  ```
+
+  The live override is preserved: Verity keeps reporting the copy for this
+  endpoint, and `ignore_changes` keeps Terraform from changing that assignment,
+  so the plan stays empty and an unrelated update of the endpoint sends neither
+  bundle field. A replacement or a re-create after destroy sends the original
+  bundle; the override itself is not stored in Terraform and has to be
+  re-applied in the GUI. While `ignore_changes` is present, intentional changes
+  of `connected_bundle` are ignored too; remove the rule to change the bundle
+  with Terraform.
+- `indentured_copies.txt` next to the generated files lists the copies left
+  out, the endpoints written with their original bundle, and anything that needs
+  attention. Without copies the file isn't written.
+- The import stops **before writing any file** when:
+  - an endpoint's original bundle can't be taken from the copy name or doesn't
+    exist. Add one `<copy> = <original bundle>` line per copy to
+    `indentured_bundle_map.txt` in the output directory and import again:
+
+    ```text
+    ~10G_5 port_indentured_10GRack-1-76_98306_0 = 10G_5 port
+    ```
+
+  - another object Terraform keeps would still reference a copy (for example a
+    LAG whose Ethernet port profile is a copy). The error names the object, the
+    field and the copy. Change the reference in Verity and import again.
+
+  To adopt a live system as it is, set `VERITY_IMPORT_ADOPT_UNRESOLVED=1` for
+  the import: those endpoints and references are written with the copy name and
+  a warning comment, and the report lists them as **not restorable**.
+
+### Guards
+
+For a `~` name on those types:
+
+- **Plan:** a copy in the configuration (new, or still declared by an older
+  configuration) fails the plan with "System copy can't be managed by
+  Terraform".
+- **Apply:** create and update check again before any request (for names that
+  were unknown during planning).
+- **Import:** `terraform import` and import blocks reject a copy.
+- **Old state:** when a copy's resource block is removed (or with a `removed`
+  block and `destroy = false`), it is removed from state only, with a warning;
+  no DELETE is sent, because Verity removes a copy together with its endpoint.
+
+To migrate an older configuration, see the
+[API 6.6 upgrade guide](docs/guides/upgrade_6_6.md#override-provisioning-copies-campus).
+
+### Destroy
+
+Device endpoints are deleted before bundles, and Verity removes each endpoint's
+copies when the endpoint is deleted (Verity team, 2026-12-01), so the original
+bundles can be deleted afterwards. The mock tests verify what Terraform sends;
+that Verity removes the copied bundle and its nested copies in time is
+confirmed on a lab system. If a copy still blocks deleting its original after
+its device was deleted, the bundle fails with the API's reason; keep that
+output and the debug log and report it. To remove an override while keeping
+the device, use "Revert Overridden Provisioning" in the GUI.
+
 ## Route Map Clauses and Tenants
 
 A route map clause can reference a tenant (`match_vrf`), and a tenant references
@@ -670,8 +774,12 @@ been restored and verified. A failed restoration may leave an incomplete clause
   the tenant it references are destroyed together, the provider first clears the
   clause's `match_vrf`, so the tenant can be deleted. Clauses that stay are never
   changed.
-- **Objects that are still referenced** fail with the API's reason, naming the
-  referencing object. The other objects in the same request are still deleted.
+- **Objects that are still referenced** are retried when everything that
+  references them is deleted in the same run (in rounds, a bounded number of
+  times). Objects referenced by something else, for example by a static
+  connection or an object Terraform doesn't manage, fail with the API's reason,
+  naming the referencing object. The other objects in the same request are
+  still deleted.
 - **Don't manage the same system with the GUI and Terraform at the same time.**
   A fabric that is open in a GUI session can't be deleted ("being viewed by
   users"). Objects referenced by things Terraform doesn't manage, such as badges

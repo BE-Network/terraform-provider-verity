@@ -91,10 +91,16 @@ func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, r
 }
 
 func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	if r.rejectSystemCopy(req.ID, &resp.Diagnostics) {
+		return
+	}
 	resource.ImportStatePassthroughID(ctx, path.Root(r.spec.IdentityPath), req, resp)
 }
 
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if r.rejectPlannedSystemCopy(ctx, req.Plan, &resp.Diagnostics) {
+		return
+	}
 	if req.Plan.Raw.IsNull() {
 
 		return
@@ -303,6 +309,9 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if r.rejectSystemCopy(r.identityOf(plan), &resp.Diagnostics) {
+		return
+	}
 	if !r.ready(&resp.Diagnostics) {
 		return
 	}
@@ -358,6 +367,9 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	state, stateDiagnostics := readScalars(ctx, req.State, r.spec.Fields)
 	resp.Diagnostics.Append(stateDiagnostics...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+	if r.rejectSystemCopy(r.identityOf(plan), &resp.Diagnostics) || r.rejectSystemCopy(r.identityOf(state), &resp.Diagnostics) {
 		return
 	}
 	if !r.ready(&resp.Diagnostics) {
@@ -450,6 +462,9 @@ func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp 
 	state, diagnostics := readScalars(ctx, req.State, r.spec.Fields)
 	resp.Diagnostics.Append(diagnostics...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+	if r.forgetSystemCopy(ctx, r.identityOf(state), resp) {
 		return
 	}
 	if !r.ready(&resp.Diagnostics) {

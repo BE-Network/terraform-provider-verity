@@ -142,6 +142,56 @@ When adding resources manually, reuse that chain and the appropriate
 `depends_on`. See [resource dependency management](../README.md#resource-dependency-management)
 and the [operation stage resource](resources/verity_operation_stage.md).
 
+## Override Provisioning Copies (Campus)
+
+When you use "Override Provisioning" on a device (ONT) endpoint in the Verity
+GUI, Verity copies the endpoint's shared bundle and the profiles and settings it
+uses, and points the endpoint at the copy. These copies are called indentured
+objects. Their names start with `~`, for example
+`~10G_5 port_indentured_10GRack-1-76_98306_0`.
+
+Only the GUI can create copies, so Terraform doesn't manage them. Instead,
+Terraform manages the endpoint with its **original** bundle:
+
+- **Import:** the state importer leaves every copy out and writes each affected
+  endpoint with its original bundle and an `ignore_changes` rule:
+
+  ```hcl
+  # This endpoint uses the original bundle on re-create. Reapply Override Provisioning in Verity afterward.
+  connected_bundle = "10G_5 port"
+  connected_bundle_ref_type_ = "endpoint_bundle"
+  lifecycle {
+    ignore_changes = [connected_bundle, connected_bundle_ref_type_]
+  }
+  ```
+
+  Your live override stays in place: `terraform plan` shows no change for the
+  endpoint, and updating its other settings doesn't touch its bundle.
+- **Re-create:** after a destroy, or when the endpoint is replaced, Terraform
+  creates it with the original bundle. Reapply Override Provisioning in Verity
+  afterward. To change the endpoint's bundle with Terraform, remove the
+  `ignore_changes` rule first.
+- **Report:** `indentured_copies.txt` in the output directory lists the copies
+  left out and the endpoints written with their original bundle.
+- **When the import stops:** if the original bundle can't be determined from the
+  copy name, add a line `<copy> = <original bundle>` to
+  `indentured_bundle_map.txt` in the output directory and run the import again.
+  If another object would still reference a copy, the error names it; change
+  the reference in Verity and import again. `VERITY_IMPORT_ADOPT_UNRESOLVED=1`
+  imports such objects as they are, but they can't be re-created from that
+  configuration.
+- **Configuration:** you can't create, update or import a copy with Terraform;
+  the plan fails with "System copy can't be managed by Terraform". If an older
+  configuration still contains copies, see the
+  [API 6.6 upgrade guide](guides/upgrade_6_6.md#override-provisioning-copies-campus).
+- **Destroy:** devices are deleted before bundles, and Verity removes a device's
+  copies with it. To remove an override but keep the device, use "Revert
+  Overridden Provisioning" in the GUI.
+
+Copies exist on bundles, Ethernet port profiles, device settings, device voice
+settings, Ethernet port settings and voice port profiles. Names containing
+`_indentured_` without a leading `~` are ordinary objects.
+
 ## Tools
 
 Published provider archives include the import scripts in a `tools` folder next

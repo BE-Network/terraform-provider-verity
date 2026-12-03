@@ -3894,6 +3894,7 @@
         "update": true
       },
       "schema_version": 0,
+      "system_copies": "indentured",
       "terraform_type": "verity_bundle",
       "versions": {
         "max_exclusive": {
@@ -5499,6 +5500,7 @@
         "update": true
       },
       "schema_version": 0,
+      "system_copies": "indentured",
       "terraform_type": "verity_device_settings",
       "versions": {
         "max_exclusive": {
@@ -7434,6 +7436,7 @@
         "update": true
       },
       "schema_version": 0,
+      "system_copies": "indentured",
       "terraform_type": "verity_device_voice_settings",
       "versions": {
         "max_exclusive": {
@@ -9006,6 +9009,7 @@
         "update": true
       },
       "schema_version": 0,
+      "system_copies": "indentured",
       "terraform_type": "verity_eth_port_profile",
       "versions": {
         "max_exclusive": {
@@ -10741,6 +10745,7 @@
         "update": true
       },
       "schema_version": 0,
+      "system_copies": "indentured",
       "terraform_type": "verity_eth_port_settings",
       "versions": {
         "max_exclusive": {
@@ -36463,6 +36468,7 @@
         "update": true
       },
       "schema_version": 0,
+      "system_copies": "indentured",
       "terraform_type": "verity_voice_port_profile",
       "versions": {
         "max_exclusive": {

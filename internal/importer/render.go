@@ -43,6 +43,26 @@ func naturalNameLess(left, right string) bool {
 	return left < right
 }
 
+type resourceAnnotation struct {
+	Comments      []string
+	Overrides     map[string]interface{}
+	IgnoreChanges []string
+}
+
+func (a resourceAnnotation) apply(object map[string]interface{}) map[string]interface{} {
+	if len(a.Overrides) == 0 {
+		return object
+	}
+	changed := make(map[string]interface{}, len(object))
+	for key, value := range object {
+		changed[key] = value
+	}
+	for key, value := range a.Overrides {
+		changed[key] = value
+	}
+	return changed
+}
+
 func (i *Importer) generateResourceTF(objects map[string]map[string]interface{}, config ResourceConfig) (string, []ImportedResource, error) {
 	names := make([]string, 0, len(objects))
 	for name := range objects {
@@ -61,8 +81,15 @@ func (i *Importer) generateResourceTF(objects map[string]map[string]interface{},
 		nameValue, _ := scalarHCL(name)
 		fmt.Fprintf(&output, "    name = %s\n", nameValue)
 		fmt.Fprintf(&output, "    depends_on = [verity_operation_stage.%s]\n", config.StageName)
-		if err := renderFields(&output, objects[name], config.Fields, config.SkipTopLevelKeys, "\t", "", true); err != nil {
+		annotation := config.Annotations[name]
+		for _, comment := range annotation.Comments {
+			fmt.Fprintf(&output, "\t# %s\n", comment)
+		}
+		if err := renderFields(&output, annotation.apply(objects[name]), config.Fields, config.SkipTopLevelKeys, "\t", "", true); err != nil {
 			return "", nil, fmt.Errorf("verity_%s %q: %w", config.ResourceType, name, err)
+		}
+		if len(annotation.IgnoreChanges) > 0 {
+			fmt.Fprintf(&output, "\tlifecycle {\n\t\tignore_changes = [%s]\n\t}\n", strings.Join(annotation.IgnoreChanges, ", "))
 		}
 		output.WriteString("}\n\n")
 		resources = append(resources, resource)
