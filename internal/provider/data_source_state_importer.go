@@ -135,6 +135,13 @@ func (d *stateImporterDataSource) Read(ctx context.Context, req datasource.ReadR
 	if err := writeUnsupportedArgumentsFile(absPath, warning); err != nil {
 		resp.Diagnostics.AddWarning("Error Writing "+unsupportedArgumentsFile, err.Error())
 	}
+	if result.IndenturedSummary != "" {
+		tflog.Warn(ctx, result.IndenturedSummary)
+		resp.Diagnostics.AddWarning("System copies (Override Provisioning) were left out", result.IndenturedSummary)
+	}
+	if err := writeReportFile(absPath, importer.IndenturedReportFile, result.IndenturedReport); err != nil {
+		resp.Diagnostics.AddWarning("Error Writing "+importer.IndenturedReportFile, err.Error())
+	}
 
 	data.ImportedFiles = []types.String{}
 	sort.Strings(result.Files)

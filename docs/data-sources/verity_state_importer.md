@@ -119,6 +119,27 @@ Terraform leaves those arguments unmanaged, and the resources import normally. U
 
 The importer also writes the warning to `unsupported_arguments.txt` in the output directory. The `tools/import_verity_state.sh` and `tools/import_verity_state.ps1` scripts print it at the end of the import, where it isn't buried under the second apply's output. An import that leaves nothing out removes the file.
 
+## Override Provisioning copies (campus)
+
+Objects whose name starts with `~` are copies that Verity creates for "Override
+Provisioning" on a device endpoint. The importer leaves them out (no resource
+block and no import block) and writes each endpoint that uses a copied bundle
+with its original bundle and `ignore_changes` on `connected_bundle` and
+`connected_bundle_ref_type_`. It also writes:
+
+- `indentured_copies.txt`: the copies left out, the endpoints written with their
+  original bundle, and anything that needs attention. Removed when there are no
+  copies. A Terraform warning summarises it.
+- It reads `indentured_bundle_map.txt` from the output directory, if present:
+  one `<copy> = <original bundle>` line per copy whose original can't be taken
+  from its name.
+
+The import stops before writing any file when an endpoint's original bundle is
+unknown, or when another object would still reference a copy. Set
+`VERITY_IMPORT_ADOPT_UNRESOLVED=1` to import such objects as they are; the
+report lists them as not restorable. See
+[Override Provisioning Copies](../index.md#override-provisioning-copies-campus).
+
 ## Next Steps
 
 After running the data source:

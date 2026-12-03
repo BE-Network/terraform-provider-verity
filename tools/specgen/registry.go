@@ -65,6 +65,7 @@ type resourceOverride struct {
 	Hooks          []string                         `yaml:"hooks"`
 	DeleteBehavior string                           `yaml:"delete_behavior"`
 	CreateBehavior string                           `yaml:"create_behavior"`
+	SystemCopies   string                           `yaml:"system_copies"`
 }
 
 type importStageOverride struct {
@@ -320,6 +321,7 @@ func mergeResourceOverride(coverage coverageResource, override resourceOverride,
 		Hooks:          override.Hooks,
 		DeleteBehavior: spec.DeleteBehavior(override.DeleteBehavior),
 		CreateBehavior: spec.CreateBehavior(override.CreateBehavior),
+		SystemCopies:   spec.SystemCopies(override.SystemCopies),
 	}, nil
 }
 

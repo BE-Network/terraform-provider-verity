@@ -435,6 +435,7 @@ resources:
             api_kind: string
   - path: /bundles
     terraform_type: verity_bundle
+    system_copies: indentured
     description: Manages a Verity Bundle
     modes: [campus, datacenter]
     identity_path: name
@@ -624,6 +625,7 @@ resources:
         api_kind: string
   - path: /devicevoicesettings
     terraform_type: verity_device_voice_settings
+    system_copies: indentured
     description: Manages a Verity Device Voice Settings
     modes: [campus]
     identity_path: name
@@ -852,6 +854,7 @@ resources:
         api_kind: string
   - path: /ethportprofiles
     terraform_type: verity_eth_port_profile
+    system_copies: indentured
     description: Manages an Ethernet Port Profile
     modes: [campus, datacenter]
     identity_path: name
@@ -945,6 +948,7 @@ resources:
         modes: [campus]
   - path: /ethportsettings
     terraform_type: verity_eth_port_settings
+    system_copies: indentured
     description: Manages Ethernet port settings
     modes: [campus, datacenter]
     identity_path: name
@@ -3012,6 +3016,7 @@ resources:
         api_kind: string
   - path: /voiceportprofiles
     terraform_type: verity_voice_port_profile
+    system_copies: indentured
     description: Manages a Verity Voice Port Profile
     modes: [campus]
     identity_path: name
@@ -3106,6 +3111,7 @@ resources:
         api_kind: boolean
   - path: /devicesettings
     terraform_type: verity_device_settings
+    system_copies: indentured
     description: Manages a Verity Device Settings (Eth Device Profile)
     modes: [campus, datacenter]
     identity_path: name

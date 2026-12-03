@@ -247,6 +247,19 @@ func (ms *MockServer) SetPostPutEnrichment(path, wrapperKey, resourceName string
 	ms.postPutEnrichment[path][wrapperKey][resourceName] = fields
 }
 
+func (ms *MockServer) ChangeOutsideTerraform(path, wrapperKey, resourceName string, fields map[string]interface{}) bool {
+	ms.mu.Lock()
+	defer ms.mu.Unlock()
+	existing, ok := ms.resourceState[path][wrapperKey][resourceName].(map[string]interface{})
+	if !ok {
+		return false
+	}
+	for key, value := range fields {
+		existing[key] = value
+	}
+	return true
+}
+
 func (ms *MockServer) GetRequests() []CapturedRequest {
 	ms.mu.Lock()
 	defer ms.mu.Unlock()
