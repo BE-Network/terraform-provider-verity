@@ -37,6 +37,55 @@ the `name` attribute only as the object's key in requests and responses. Existin
 configuration keeps its `name` arguments unchanged. Names keep their exact
 spelling; only generated Terraform resource labels are sanitized.
 
+## Override Provisioning copies (campus)
+
+Objects whose name starts with `~` (for example
+`~10G_5 port_indentured_10GRack-1-76_98306_0`) are system copies that Verity
+creates for "Override Provisioning" on a device endpoint. This release no
+longer manages them on `verity_bundle`, `verity_eth_port_profile`,
+`verity_device_settings`, `verity_device_voice_settings`,
+`verity_eth_port_settings` and `verity_voice_port_profile`: creating,
+updating or importing one fails the plan with "System copy can't be managed by
+Terraform". See [Override Provisioning Copies](../../README.md#override-provisioning-copies-campus).
+
+**Recommended:** follow the [fresh-import procedure](fresh_import_upgrades.md).
+The importer leaves the copies out, writes each affected endpoint with its
+original bundle and `ignore_changes`, and explains everything in
+`indentured_copies.txt`.
+
+**Keeping an existing configuration:** in one change,
+
+1. remove the copy resource blocks and drop them from state without deleting
+   them in Verity, for example:
+
+   ```hcl
+   removed {
+     from = verity_bundle._10G_5_port_indentured_10GRack-1-76_98306_0
+     lifecycle {
+       destroy = false
+     }
+   }
+   ```
+
+   or `terraform state rm <address>` for each copy (also remove their import
+   blocks);
+2. give each endpoint that pointed at a copied bundle its original bundle and
+   the `ignore_changes` rule:
+
+   ```hcl
+   connected_bundle = "10G_5 port"
+   connected_bundle_ref_type_ = "endpoint_bundle"
+   lifecycle {
+     ignore_changes = [connected_bundle, connected_bundle_ref_type_]
+   }
+   ```
+
+3. change any other reference to a copy, or accept that such an object can't
+   be re-created as written.
+
+If a copy's resource block is removed without a `removed` block, the next apply
+removes it from state with a warning and sends no DELETE.
+
 ## Other changes
 
 - `verity_device_settings`: `ntp_vrf_tenant` and `ntp_vrf_tenant_ref_type_` are

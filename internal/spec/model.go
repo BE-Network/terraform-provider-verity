@@ -295,6 +295,7 @@ type ResourceSpec struct {
 	Hooks          []string                 `json:"hooks,omitempty"`
 	DeleteBehavior DeleteBehavior           `json:"delete_behavior,omitempty"`
 	CreateBehavior CreateBehavior           `json:"create_behavior,omitempty"`
+	SystemCopies   SystemCopies             `json:"system_copies,omitempty"`
 }
 
 type CreateBehavior string
