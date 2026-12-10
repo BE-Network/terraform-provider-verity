@@ -34,6 +34,7 @@
   "eths.0.eth_num_label": "",
   "eths.0.eth_num_role_icon": "",
   "eths.0.index": "1",
+  "evpn_control_plane": "true",
   "expected_breakout": "",
   "expected_breakout_uplink_port": "",
   "expected_fabric": "",

@@ -42,6 +42,7 @@
           "index": 1
         }
       ],
+      "evpn_control_plane": true,
       "expected_breakout": "",
       "expected_breakout_uplink_port": "",
       "expected_fabric": "",

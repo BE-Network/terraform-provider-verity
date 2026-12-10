@@ -3168,6 +3168,160 @@
           }
         },
         {
+          "access": "optional",
+          "api_name": "evpn_neighbors",
+          "collection": {
+            "identity_field": "index",
+            "ordering": "ordered",
+            "strategy": "indexed_patch"
+          },
+          "create_null": "omit",
+          "description": "List of EVPN neighbor configurations",
+          "element_kind": "object",
+          "fields": [
+            {
+              "access": "optional_computed",
+              "api_name": "index",
+              "create_null": "omit",
+              "description": "The index identifying the object. Zero if you want to add an object to the list.",
+              "kind": "int64",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "replace": false,
+              "response_absence": "terraform_null",
+              "sensitive": false,
+              "state_ownership": "configuration_or_server",
+              "terraform_name": "index",
+              "unknown_plan": "omit_and_read",
+              "update_clear": "zero",
+              "versions": {
+                "max_exclusive": {
+                  "major": 6,
+                  "minor": 8
+                },
+                "min_inclusive": {
+                  "major": 6,
+                  "minor": 6
+                }
+              }
+            },
+            {
+              "access": "optional_computed",
+              "api_name": "num_evpn_neighbor_enable",
+              "create_null": "omit",
+              "description": "Enable this EVPN Neighbor",
+              "kind": "bool",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "replace": false,
+              "response_absence": "terraform_null",
+              "sensitive": false,
+              "state_ownership": "configuration_or_server",
+              "terraform_name": "num_evpn_neighbor_enable",
+              "unknown_plan": "omit_and_read",
+              "update_clear": "false",
+              "versions": {
+                "max_exclusive": {
+                  "major": 6,
+                  "minor": 8
+                },
+                "min_inclusive": {
+                  "major": 6,
+                  "minor": 6
+                }
+              }
+            },
+            {
+              "access": "optional_computed",
+              "api_name": "num_evpn_neighbor_gateway",
+              "create_null": "omit",
+              "description": "External Gateway for this EVPN Neighbor",
+              "kind": "string",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "reference": {
+                "allowed_types": [
+                  "gateway"
+                ],
+                "type_field": "num_evpn_neighbor_gateway_ref_type_"
+              },
+              "replace": false,
+              "response_absence": "terraform_null",
+              "sensitive": false,
+              "state_ownership": "configuration_or_server",
+              "terraform_name": "num_evpn_neighbor_gateway",
+              "unknown_plan": "omit_and_read",
+              "update_clear": "empty_string",
+              "versions": {
+                "max_exclusive": {
+                  "major": 6,
+                  "minor": 8
+                },
+                "min_inclusive": {
+                  "major": 6,
+                  "minor": 6
+                }
+              }
+            },
+            {
+              "access": "optional_computed",
+              "api_name": "num_evpn_neighbor_gateway_ref_type_",
+              "create_null": "omit",
+              "description": "Object type for num_evpn_neighbor_gateway field",
+              "kind": "string",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "replace": false,
+              "response_absence": "terraform_null",
+              "sensitive": false,
+              "state_ownership": "configuration_or_server",
+              "terraform_name": "num_evpn_neighbor_gateway_ref_type_",
+              "unknown_plan": "omit_and_read",
+              "update_clear": "empty_string",
+              "versions": {
+                "max_exclusive": {
+                  "major": 6,
+                  "minor": 8
+                },
+                "min_inclusive": {
+                  "major": 6,
+                  "minor": 6
+                }
+              }
+            }
+          ],
+          "kind": "list",
+          "modes": [
+            "datacenter"
+          ],
+          "nullable": false,
+          "replace": false,
+          "response_absence": "terraform_null",
+          "sensitive": false,
+          "state_ownership": "configuration",
+          "terraform_name": "evpn_neighbors",
+          "unknown_plan": "reject",
+          "update_clear": "omit",
+          "versions": {
+            "max_exclusive": {
+              "major": 6,
+              "minor": 8
+            },
+            "min_inclusive": {
+              "major": 6,
+              "minor": 6
+            }
+          }
+        },
+        {
           "access": "required",
           "api_name": "name",
           "create_null": "reject",
@@ -29098,6 +29252,34 @@
           "terraform_name": "eths",
           "unknown_plan": "reject",
           "update_clear": "omit",
+          "versions": {
+            "max_exclusive": {
+              "major": 6,
+              "minor": 8
+            },
+            "min_inclusive": {
+              "major": 6,
+              "minor": 6
+            }
+          }
+        },
+        {
+          "access": "optional_computed",
+          "api_name": "evpn_control_plane",
+          "create_null": "omit",
+          "description": "Selected for EVPN Control Plane",
+          "kind": "bool",
+          "modes": [
+            "datacenter"
+          ],
+          "nullable": false,
+          "replace": false,
+          "response_absence": "terraform_null",
+          "sensitive": false,
+          "state_ownership": "configuration_or_server",
+          "terraform_name": "evpn_control_plane",
+          "unknown_plan": "omit_and_read",
+          "update_clear": "false",
           "versions": {
             "max_exclusive": {
               "major": 6,

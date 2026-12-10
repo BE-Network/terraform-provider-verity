@@ -143,6 +143,7 @@ resource "verity_switchpoint" "example" {
   enable = false
   enable_password = ""
   enable_password_encrypted = ""
+  evpn_control_plane = false
   expected_breakout = ""
   expected_breakout_uplink_port = ""
   expected_fabric = ""
@@ -287,6 +288,7 @@ resource "verity_switchpoint" "example" {
   * `eth_num_role_icon` (String) - Icon of this Eth Port.
   * `index` (Integer) - The index identifying the object. Zero if you want to add an object to the list.
   * `port_name` (String) - Name of the port, read from the device. Ports are identified by `index`; the API fills this in once the device exists.
+* `evpn_control_plane` (Boolean) - Selected for EVPN Control Plane. Datacenter mode only.
 * `expected_breakout` (String) - Full breakout configuration for the SFP being used as the uplink.
 * `expected_breakout_uplink_port` (String) - Uplink Ethernet Port identifier in the format 1/# or 1/#/#.
 * `expected_fabric` (String) - Expected Fabric. Set together with `expected_fabric_ref_type_`.

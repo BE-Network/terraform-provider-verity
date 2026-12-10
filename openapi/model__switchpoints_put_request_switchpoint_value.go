@@ -58,6 +58,8 @@ type SwitchpointsPutRequestSwitchpointValue struct {
 	// Enable Password - to enable privileged CLI operations
 	EnablePasswordEncrypted *string                                           `json:"enable_password_encrypted,omitempty"`
 	Eths                    []SwitchpointsPutRequestSwitchpointValueEthsInner `json:"eths,omitempty"`
+	// Selected for EVPN Control Plane
+	EvpnControlPlane *bool `json:"evpn_control_plane,omitempty"`
 	// Full breakout configuration for the SFP being used as the uplink.
 	ExpectedBreakout *string `json:"expected_breakout,omitempty"`
 	// Uplink Ethernet Port identifier in the format 1/# or 1/#/#.
@@ -225,6 +227,8 @@ func NewSwitchpointsPutRequestSwitchpointValue() *SwitchpointsPutRequestSwitchpo
 	this.EnablePassword = &enablePassword
 	var enablePasswordEncrypted string = ""
 	this.EnablePasswordEncrypted = &enablePasswordEncrypted
+	var evpnControlPlane bool = false
+	this.EvpnControlPlane = &evpnControlPlane
 	var expectedBreakout string = ""
 	this.ExpectedBreakout = &expectedBreakout
 	var expectedBreakoutUplinkPort string = ""
@@ -351,6 +355,8 @@ func NewSwitchpointsPutRequestSwitchpointValueWithDefaults() *SwitchpointsPutReq
 	this.EnablePassword = &enablePassword
 	var enablePasswordEncrypted string = ""
 	this.EnablePasswordEncrypted = &enablePasswordEncrypted
+	var evpnControlPlane bool = false
+	this.EvpnControlPlane = &evpnControlPlane
 	var expectedBreakout string = ""
 	this.ExpectedBreakout = &expectedBreakout
 	var expectedBreakoutUplinkPort string = ""
@@ -1127,6 +1133,38 @@ func (o *SwitchpointsPutRequestSwitchpointValue) HasEths() bool {
 // SetEths gets a reference to the given []SwitchpointsPutRequestSwitchpointValueEthsInner and assigns it to the Eths field.
 func (o *SwitchpointsPutRequestSwitchpointValue) SetEths(v []SwitchpointsPutRequestSwitchpointValueEthsInner) {
 	o.Eths = v
+}
+
+// GetEvpnControlPlane returns the EvpnControlPlane field value if set, zero value otherwise.
+func (o *SwitchpointsPutRequestSwitchpointValue) GetEvpnControlPlane() bool {
+	if o == nil || IsNil(o.EvpnControlPlane) {
+		var ret bool
+		return ret
+	}
+	return *o.EvpnControlPlane
+}
+
+// GetEvpnControlPlaneOk returns a tuple with the EvpnControlPlane field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SwitchpointsPutRequestSwitchpointValue) GetEvpnControlPlaneOk() (*bool, bool) {
+	if o == nil || IsNil(o.EvpnControlPlane) {
+		return nil, false
+	}
+	return o.EvpnControlPlane, true
+}
+
+// HasEvpnControlPlane returns a boolean if a field has been set.
+func (o *SwitchpointsPutRequestSwitchpointValue) HasEvpnControlPlane() bool {
+	if o != nil && !IsNil(o.EvpnControlPlane) {
+		return true
+	}
+
+	return false
+}
+
+// SetEvpnControlPlane gets a reference to the given bool and assigns it to the EvpnControlPlane field.
+func (o *SwitchpointsPutRequestSwitchpointValue) SetEvpnControlPlane(v bool) {
+	o.EvpnControlPlane = &v
 }
 
 // GetExpectedBreakout returns the ExpectedBreakout field value if set, zero value otherwise.
@@ -3410,6 +3448,9 @@ func (o SwitchpointsPutRequestSwitchpointValue) ToMap() (map[string]interface{},
 	}
 	if !IsNil(o.Eths) {
 		toSerialize["eths"] = o.Eths
+	}
+	if !IsNil(o.EvpnControlPlane) {
+		toSerialize["evpn_control_plane"] = o.EvpnControlPlane
 	}
 	if !IsNil(o.ExpectedBreakout) {
 		toSerialize["expected_breakout"] = o.ExpectedBreakout

@@ -87,6 +87,13 @@ resource "verity_bundle" "example" {
     eth_port_num_gateway_profile_ref_type_ = ""
   }
 
+  evpn_neighbors {
+    index = 1
+    num_evpn_neighbor_enable = false
+    num_evpn_neighbor_gateway = ""
+    num_evpn_neighbor_gateway_ref_type_ = "gateway"
+  }
+
   object_properties {
     is_for_switch = false
   }
@@ -129,6 +136,11 @@ resource "verity_bundle" "example" {
   * `eth_port_num_gateway_profile_ref_type_` (String) - Object type for eth_port_num_gateway_profile field. Datacenter mode only.
   * `index` (Integer) - The index identifying the object. Zero if you want to add an object to the list.
   * `port_name` (String) - Name of the port, read from the device. Ports are identified by `index`; the API fills this in once the device exists.
+* `evpn_neighbors` (Block List) - List of EVPN neighbor configurations. Entries are matched by `index`. Datacenter mode only.
+  * `index` (Integer) - The index identifying the object. Zero if you want to add an object to the list.
+  * `num_evpn_neighbor_enable` (Boolean) - Enable this EVPN Neighbor.
+  * `num_evpn_neighbor_gateway` (String) - External Gateway for this EVPN Neighbor. Set together with `num_evpn_neighbor_gateway_ref_type_`.
+  * `num_evpn_neighbor_gateway_ref_type_` (String) - Object type for num_evpn_neighbor_gateway field.
 * `object_properties` (Block) - Object properties for the bundle. At most one block.
   * `is_for_switch` (Boolean) - Denotes a Switch Bundle.
   * `is_public` (Boolean) - Denotes a shared Switch Bundle. Campus mode only.
@@ -165,6 +177,7 @@ A reference names another Verity object. Set the reference and its type field to
 | `eth_port_paths.eth_port_num_eth_port_profile` | `eth_port_num_eth_port_profile_ref_type_` | `authenticated_eth_port`, `eth_port_profile_`, `lag`, `nac_port_profile`, `olag`, `pb_egress_profile`, `service_port_profile` |
 | `eth_port_paths.eth_port_num_eth_port_settings` | `eth_port_num_eth_port_settings_ref_type_` | `eth_port_settings` |
 | `eth_port_paths.eth_port_num_gateway_profile` | `eth_port_num_gateway_profile_ref_type_` | `gateway_profile`, `lag` |
+| `evpn_neighbors.num_evpn_neighbor_gateway` | `num_evpn_neighbor_gateway_ref_type_` | `gateway` |
 | `rg_services.row_app_connected_service` | `row_app_connected_service_ref_type_` | `service` |
 | `user_services.row_app_connected_service` | `row_app_connected_service_ref_type_` | `service` |
 | `voice_port_profile_paths.voice_port_num_voice_port_profiles` | `voice_port_num_voice_port_profiles_ref_type_` | `voice_port_profiles` |

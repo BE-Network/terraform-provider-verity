@@ -595,6 +595,10 @@ func (bundleAdapter) ResourceValue(object WireObject) (interface{}, error) {
 			if err := bundleEthPortPathsValue(wire, &value.EthPortPaths); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
+		case "evpn_neighbors":
+			if err := bundleEvpnNeighborsValue(wire, &value.EvpnNeighbors); err != nil {
+				return nil, fmt.Errorf("%s: %w", name, err)
+			}
 		case "object_properties":
 			if err := bundleObjectPropertiesValue(wire, &value.ObjectProperties); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
@@ -678,6 +682,46 @@ func bundleEthPortPathsValue(wire WireValue, target *[]openapi.BundlesPutRequest
 				}
 			default:
 				return fmt.Errorf("BundlesPutRequestEndpointBundleValueEthPortPathsInner has no field %q", name)
+			}
+		}
+		values = append(values, value)
+	}
+	*target = values
+	return nil
+}
+
+func bundleEvpnNeighborsValue(wire WireValue, target *[]openapi.BundlesPutRequestEndpointBundleValueEvpnNeighborsInner) error {
+	entries, err := wireList(wire)
+	if err != nil {
+		return err
+	}
+	values := make([]openapi.BundlesPutRequestEndpointBundleValueEvpnNeighborsInner, 0, len(entries))
+	for position, entry := range entries {
+		members, err := wireObject(entry)
+		if err != nil {
+			return fmt.Errorf("[%d]: %w", position, err)
+		}
+		var value openapi.BundlesPutRequestEndpointBundleValueEvpnNeighborsInner
+		for name, member := range members {
+			switch name {
+			case "index":
+				if err := wireInt64Ptr(member, &value.Index); err != nil {
+					return fmt.Errorf("[%d].%s: %w", position, name, err)
+				}
+			case "num_evpn_neighbor_enable":
+				if err := wireBoolPtr(member, &value.NumEvpnNeighborEnable); err != nil {
+					return fmt.Errorf("[%d].%s: %w", position, name, err)
+				}
+			case "num_evpn_neighbor_gateway":
+				if err := wireStringPtr(member, &value.NumEvpnNeighborGateway); err != nil {
+					return fmt.Errorf("[%d].%s: %w", position, name, err)
+				}
+			case "num_evpn_neighbor_gateway_ref_type_":
+				if err := wireStringPtr(member, &value.NumEvpnNeighborGatewayRefType); err != nil {
+					return fmt.Errorf("[%d].%s: %w", position, name, err)
+				}
+			default:
+				return fmt.Errorf("BundlesPutRequestEndpointBundleValueEvpnNeighborsInner has no field %q", name)
 			}
 		}
 		values = append(values, value)
@@ -5367,6 +5411,10 @@ func (switchpointAdapter) ResourceValue(object WireObject) (interface{}, error) 
 			}
 		case "eths":
 			if err := switchpointEthsValue(wire, &value.Eths); err != nil {
+				return nil, fmt.Errorf("%s: %w", name, err)
+			}
+		case "evpn_control_plane":
+			if err := wireBoolPtr(wire, &value.EvpnControlPlane); err != nil {
 				return nil, fmt.Errorf("%s: %w", name, err)
 			}
 		case "expected_breakout":

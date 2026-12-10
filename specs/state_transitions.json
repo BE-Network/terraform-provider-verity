@@ -64,8 +64,8 @@
         },
         {
           "terraform_type": "verity_switchpoint",
-          "expected_state_sha256": "11b4c77100f5bc758986d9659af141ea852c4aae74ef0e863825b80b20e808f7",
-          "reason": "API 6.7 removes tenant and tenant_ref_type_."
+          "expected_state_sha256": "c3a9bbd67664e198384bd174e3543675aa85ced0279fe45a9160764ba57a4d33",
+          "reason": "API 6.7 removes tenant and tenant_ref_type_; API 6.7.0.21 adds evpn_control_plane."
         }
       ]
     }

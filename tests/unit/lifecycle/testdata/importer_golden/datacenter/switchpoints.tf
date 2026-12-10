@@ -182,6 +182,7 @@ resource "verity_switchpoint" "test" {
 		eth_num_icon = "empty"
 		eth_num_label = ""
 	}
+	evpn_control_plane = true
 	locked = false
 	out_of_band_management = false
 	pod = ""

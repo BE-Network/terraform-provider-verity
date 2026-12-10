@@ -1354,6 +1354,72 @@
           ]
         },
         {
+          "api_name": "evpn_neighbors",
+          "fields": [
+            {
+              "api_name": "index",
+              "description": "The index identifying the object. Zero if you want to add an object to the list.",
+              "kind": "integer",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "review_required": [
+                "Terraform access and lifecycle policies"
+              ]
+            },
+            {
+              "api_name": "num_evpn_neighbor_enable",
+              "description": "Enable this EVPN Neighbor",
+              "kind": "boolean",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "review_required": [
+                "Terraform access and lifecycle policies"
+              ]
+            },
+            {
+              "api_name": "num_evpn_neighbor_gateway",
+              "description": "External Gateway for this EVPN Neighbor",
+              "kind": "string",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "review_required": [
+                "Terraform access and lifecycle policies"
+              ]
+            },
+            {
+              "api_name": "num_evpn_neighbor_gateway_ref_type_",
+              "description": "Object type for num_evpn_neighbor_gateway field",
+              "enum": [
+                "gateway"
+              ],
+              "kind": "string",
+              "modes": [
+                "datacenter"
+              ],
+              "nullable": false,
+              "review_required": [
+                "Terraform access and lifecycle policies"
+              ]
+            }
+          ],
+          "item_kind": "object",
+          "kind": "array",
+          "modes": [
+            "datacenter"
+          ],
+          "nullable": false,
+          "review_required": [
+            "Terraform access and lifecycle policies",
+            "collection identity and update strategy"
+          ]
+        },
+        {
           "api_name": "object_properties",
           "fields": [
             {
@@ -5952,6 +6018,72 @@
                   "kind": "array",
                   "modes": [
                     "campus",
+                    "datacenter"
+                  ],
+                  "nullable": false,
+                  "review_required": [
+                    "Terraform access and lifecycle policies",
+                    "collection identity and update strategy"
+                  ]
+                },
+                {
+                  "api_name": "evpn_neighbors",
+                  "fields": [
+                    {
+                      "api_name": "index",
+                      "description": "The index identifying the object. Zero if you want to add an object to the list.",
+                      "kind": "integer",
+                      "modes": [
+                        "datacenter"
+                      ],
+                      "nullable": false,
+                      "review_required": [
+                        "Terraform access and lifecycle policies"
+                      ]
+                    },
+                    {
+                      "api_name": "num_evpn_neighbor_enable",
+                      "description": "Enable this EVPN Neighbor",
+                      "kind": "boolean",
+                      "modes": [
+                        "datacenter"
+                      ],
+                      "nullable": false,
+                      "review_required": [
+                        "Terraform access and lifecycle policies"
+                      ]
+                    },
+                    {
+                      "api_name": "num_evpn_neighbor_gateway",
+                      "description": "External Gateway for this EVPN Neighbor",
+                      "kind": "string",
+                      "modes": [
+                        "datacenter"
+                      ],
+                      "nullable": false,
+                      "review_required": [
+                        "Terraform access and lifecycle policies"
+                      ]
+                    },
+                    {
+                      "api_name": "num_evpn_neighbor_gateway_ref_type_",
+                      "description": "Object type for num_evpn_neighbor_gateway field",
+                      "enum": [
+                        "gateway"
+                      ],
+                      "kind": "string",
+                      "modes": [
+                        "datacenter"
+                      ],
+                      "nullable": false,
+                      "review_required": [
+                        "Terraform access and lifecycle policies"
+                      ]
+                    }
+                  ],
+                  "item_kind": "object",
+                  "kind": "array",
+                  "modes": [
                     "datacenter"
                   ],
                   "nullable": false,
@@ -11347,7 +11479,7 @@
                       "api_name": "endpoint_set_num_target_upgrade_version",
                       "description": "The target SW version for member devices of the Endpoint Set",
                       "enum": [
-                        "1.9.1.49",
+                        "1.9.1.50",
                         "unmanaged"
                       ],
                       "kind": "string",
@@ -11406,7 +11538,7 @@
                       "api_name": "endpoint_set_for_all_others_target_upgrade_version",
                       "description": "The target SW version for member devices of the Endpoint Set",
                       "enum": [
-                        "1.9.1.49",
+                        "1.9.1.50",
                         "unmanaged"
                       ],
                       "kind": "string",
@@ -11491,7 +11623,7 @@
                       "api_name": "endpoint_set_for_endpointless_target_upgrade_version",
                       "description": "The target SW version for member devices of the Endpoint Set",
                       "enum": [
-                        "1.9.1.49",
+                        "1.9.1.50",
                         "unmanaged"
                       ],
                       "kind": "string",
@@ -20308,6 +20440,18 @@
                   "review_required": [
                     "Terraform access and lifecycle policies",
                     "collection identity and update strategy"
+                  ]
+                },
+                {
+                  "api_name": "evpn_control_plane",
+                  "description": "Selected for EVPN Control Plane",
+                  "kind": "boolean",
+                  "modes": [
+                    "datacenter"
+                  ],
+                  "nullable": false,
+                  "review_required": [
+                    "Terraform access and lifecycle policies"
                   ]
                 },
                 {
@@ -30593,7 +30737,7 @@
               "api_name": "endpoint_set_num_target_upgrade_version",
               "description": "The target SW version for member devices of the Endpoint Set",
               "enum": [
-                "1.9.1.49",
+                "1.9.1.50",
                 "unmanaged"
               ],
               "kind": "string",
@@ -30652,7 +30796,7 @@
               "api_name": "endpoint_set_for_all_others_target_upgrade_version",
               "description": "The target SW version for member devices of the Endpoint Set",
               "enum": [
-                "1.9.1.49",
+                "1.9.1.50",
                 "unmanaged"
               ],
               "kind": "string",
@@ -30737,7 +30881,7 @@
               "api_name": "endpoint_set_for_endpointless_target_upgrade_version",
               "description": "The target SW version for member devices of the Endpoint Set",
               "enum": [
-                "1.9.1.49",
+                "1.9.1.50",
                 "unmanaged"
               ],
               "kind": "string",
@@ -37833,6 +37977,18 @@
           "review_required": [
             "Terraform access and lifecycle policies",
             "collection identity and update strategy"
+          ]
+        },
+        {
+          "api_name": "evpn_control_plane",
+          "description": "Selected for EVPN Control Plane",
+          "kind": "boolean",
+          "modes": [
+            "datacenter"
+          ],
+          "nullable": false,
+          "review_required": [
+            "Terraform access and lifecycle policies"
           ]
         },
         {

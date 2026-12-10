@@ -20,6 +20,14 @@
           "index": 1
         }
       ],
+      "evpn_neighbors": [
+        {
+          "index": 1,
+          "num_evpn_neighbor_enable": true,
+          "num_evpn_neighbor_gateway": "",
+          "num_evpn_neighbor_gateway_ref_type_": ""
+        }
+      ],
       "object_properties": {
         "is_for_switch": true
       },

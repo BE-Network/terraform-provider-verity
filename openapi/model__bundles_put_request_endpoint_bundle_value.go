@@ -34,9 +34,10 @@ type BundlesPutRequestEndpointBundleValue struct {
 	// Object type for diagnostics_profile field
 	DiagnosticsProfileRefType *string `json:"diagnostics_profile_ref_type_,omitempty"`
 	// Enable object. It's highly recommended to set this value to true so that validation on the object will be ran.
-	Enable           *bool                                                   `json:"enable,omitempty"`
-	EthPortPaths     []BundlesPutRequestEndpointBundleValueEthPortPathsInner `json:"eth_port_paths,omitempty"`
-	ObjectProperties *BundlesPutRequestEndpointBundleValueObjectProperties   `json:"object_properties,omitempty"`
+	Enable           *bool                                                    `json:"enable,omitempty"`
+	EthPortPaths     []BundlesPutRequestEndpointBundleValueEthPortPathsInner  `json:"eth_port_paths,omitempty"`
+	EvpnNeighbors    []BundlesPutRequestEndpointBundleValueEvpnNeighborsInner `json:"evpn_neighbors,omitempty"`
+	ObjectProperties *BundlesPutRequestEndpointBundleValueObjectProperties    `json:"object_properties,omitempty"`
 	// Voice Protocol: MGCP or SIP
 	Protocol              *string                                                          `json:"protocol,omitempty"`
 	RgServices            []BundlesPutRequestEndpointBundleValueRgServicesInner            `json:"rg_services,omitempty"`
@@ -373,6 +374,38 @@ func (o *BundlesPutRequestEndpointBundleValue) SetEthPortPaths(v []BundlesPutReq
 	o.EthPortPaths = v
 }
 
+// GetEvpnNeighbors returns the EvpnNeighbors field value if set, zero value otherwise.
+func (o *BundlesPutRequestEndpointBundleValue) GetEvpnNeighbors() []BundlesPutRequestEndpointBundleValueEvpnNeighborsInner {
+	if o == nil || IsNil(o.EvpnNeighbors) {
+		var ret []BundlesPutRequestEndpointBundleValueEvpnNeighborsInner
+		return ret
+	}
+	return o.EvpnNeighbors
+}
+
+// GetEvpnNeighborsOk returns a tuple with the EvpnNeighbors field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BundlesPutRequestEndpointBundleValue) GetEvpnNeighborsOk() ([]BundlesPutRequestEndpointBundleValueEvpnNeighborsInner, bool) {
+	if o == nil || IsNil(o.EvpnNeighbors) {
+		return nil, false
+	}
+	return o.EvpnNeighbors, true
+}
+
+// HasEvpnNeighbors returns a boolean if a field has been set.
+func (o *BundlesPutRequestEndpointBundleValue) HasEvpnNeighbors() bool {
+	if o != nil && !IsNil(o.EvpnNeighbors) {
+		return true
+	}
+
+	return false
+}
+
+// SetEvpnNeighbors gets a reference to the given []BundlesPutRequestEndpointBundleValueEvpnNeighborsInner and assigns it to the EvpnNeighbors field.
+func (o *BundlesPutRequestEndpointBundleValue) SetEvpnNeighbors(v []BundlesPutRequestEndpointBundleValueEvpnNeighborsInner) {
+	o.EvpnNeighbors = v
+}
+
 // GetObjectProperties returns the ObjectProperties field value if set, zero value otherwise.
 func (o *BundlesPutRequestEndpointBundleValue) GetObjectProperties() BundlesPutRequestEndpointBundleValueObjectProperties {
 	if o == nil || IsNil(o.ObjectProperties) {
@@ -569,6 +602,9 @@ func (o BundlesPutRequestEndpointBundleValue) ToMap() (map[string]interface{}, e
 	}
 	if !IsNil(o.EthPortPaths) {
 		toSerialize["eth_port_paths"] = o.EthPortPaths
+	}
+	if !IsNil(o.EvpnNeighbors) {
+		toSerialize["evpn_neighbors"] = o.EvpnNeighbors
 	}
 	if !IsNil(o.ObjectProperties) {
 		toSerialize["object_properties"] = o.ObjectProperties
