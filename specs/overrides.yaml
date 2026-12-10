@@ -505,6 +505,22 @@ resources:
             update_clear: omit_unmanaged
             unknown_plan: omit_and_read
             description: Name of the port, read from the device. Ports are identified by `index`; the API fills this in once the device exists.
+      - api_name: evpn_neighbors
+        api_kind: array
+        api_item_kind: object
+        profile: container
+        description: List of EVPN neighbor configurations
+        modes: [datacenter]
+        collection: {strategy: indexed_patch, ordering: ordered, identity_field: index}
+        fields:
+          - api_name: index
+            api_kind: integer
+          - api_name: num_evpn_neighbor_enable
+            api_kind: boolean
+          - api_name: num_evpn_neighbor_gateway
+            api_kind: string
+          - api_name: num_evpn_neighbor_gateway_ref_type_
+            api_kind: string
       - api_name: name
         api_kind: string
         profile: identity
@@ -2482,6 +2498,9 @@ resources:
             update_clear: omit_unmanaged
             unknown_plan: omit_and_read
             description: Name of the port, read from the device. Ports are identified by `index`; the API fills this in once the device exists.
+      - api_name: evpn_control_plane
+        api_kind: boolean
+        modes: [datacenter]
       - api_name: expected_breakout
         api_kind: string
       - api_name: expected_breakout_uplink_port

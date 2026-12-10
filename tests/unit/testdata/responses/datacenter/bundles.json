@@ -307,6 +307,14 @@
           "row_app_connected_service_ref_type_": ""
         }
       ],
+      "evpn_neighbors": [
+        {
+          "num_evpn_neighbor_enable": true,
+          "num_evpn_neighbor_gateway": "gateway_test1",
+          "index": 1,
+          "num_evpn_neighbor_gateway_ref_type_": "gateway"
+        }
+      ],
       "object_properties": {
         "group": "",
         "is_for_switch": true

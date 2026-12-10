@@ -209,6 +209,7 @@
       "type": "management",
       "connected_bundle": "Bundle for test",
       "enable": true,
+      "evpn_control_plane": true,
       "out_of_band_management": false,
       "bgp_as_number": null,
       "device_serial_number": "",

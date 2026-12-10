@@ -6808,7 +6808,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -6818,7 +6818,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17960641048081",
+                                  "default": "17967723616161",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -6835,7 +6835,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -6872,7 +6872,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -16340,7 +16340,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -16350,7 +16350,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17960641048081",
+                                  "default": "17967723616161",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -16367,7 +16367,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -16404,7 +16404,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -28180,7 +28180,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -28190,7 +28190,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17960641048081",
+                                  "default": "17967723616161",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -28207,7 +28207,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -28244,7 +28244,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },

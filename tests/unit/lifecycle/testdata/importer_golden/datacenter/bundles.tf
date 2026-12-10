@@ -227,6 +227,12 @@ resource "verity_bundle" "Bundle_for_test" {
 		eth_port_num_gateway_profile = ""
 		eth_port_num_gateway_profile_ref_type_ = ""
 	}
+	evpn_neighbors {
+		index = 1
+		num_evpn_neighbor_enable = true
+		num_evpn_neighbor_gateway = "gateway_test1"
+		num_evpn_neighbor_gateway_ref_type_ = "gateway"
+	}
 	protocol = "SIP"
 	user_services {
 		index = 1

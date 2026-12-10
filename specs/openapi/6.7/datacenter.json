@@ -1842,6 +1842,35 @@
                             },
                             "type": "array"
                           },
+                          "evpn_neighbors": {
+                            "items": {
+                              "properties": {
+                                "index": {
+                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
+                                  "type": "integer"
+                                },
+                                "num_evpn_neighbor_enable": {
+                                  "default": false,
+                                  "description": "Enable this EVPN Neighbor",
+                                  "type": "boolean"
+                                },
+                                "num_evpn_neighbor_gateway": {
+                                  "default": "",
+                                  "description": "External Gateway for this EVPN Neighbor",
+                                  "type": "string"
+                                },
+                                "num_evpn_neighbor_gateway_ref_type_": {
+                                  "description": "Object type for num_evpn_neighbor_gateway field",
+                                  "enum": [
+                                    "gateway"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "object_properties": {
                             "properties": {
                               "is_for_switch": {
@@ -2057,6 +2086,35 @@
                                 },
                                 "port_name": {
                                   "description": "The name identifying the port. Used for reference only, it won't actually change the port name.",
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "evpn_neighbors": {
+                            "items": {
+                              "properties": {
+                                "index": {
+                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
+                                  "type": "integer"
+                                },
+                                "num_evpn_neighbor_enable": {
+                                  "default": false,
+                                  "description": "Enable this EVPN Neighbor",
+                                  "type": "boolean"
+                                },
+                                "num_evpn_neighbor_gateway": {
+                                  "default": "",
+                                  "description": "External Gateway for this EVPN Neighbor",
+                                  "type": "string"
+                                },
+                                "num_evpn_neighbor_gateway_ref_type_": {
+                                  "description": "Object type for num_evpn_neighbor_gateway field",
+                                  "enum": [
+                                    "gateway"
+                                  ],
                                   "type": "string"
                                 }
                               },
@@ -4660,6 +4718,35 @@
                             },
                             "type": "array"
                           },
+                          "evpn_neighbors": {
+                            "items": {
+                              "properties": {
+                                "index": {
+                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
+                                  "type": "integer"
+                                },
+                                "num_evpn_neighbor_enable": {
+                                  "default": false,
+                                  "description": "Enable this EVPN Neighbor",
+                                  "type": "boolean"
+                                },
+                                "num_evpn_neighbor_gateway": {
+                                  "default": "",
+                                  "description": "External Gateway for this EVPN Neighbor",
+                                  "type": "string"
+                                },
+                                "num_evpn_neighbor_gateway_ref_type_": {
+                                  "description": "Object type for num_evpn_neighbor_gateway field",
+                                  "enum": [
+                                    "gateway"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "object_properties": {
                             "properties": {
                               "is_for_switch": {
@@ -6806,7 +6893,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -6816,7 +6903,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17960641041191",
+                                  "default": "17967723605731",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -6833,7 +6920,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -6870,7 +6957,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -10444,6 +10531,11 @@
                               "type": "object"
                             },
                             "type": "array"
+                          },
+                          "evpn_control_plane": {
+                            "default": false,
+                            "description": "Selected for EVPN Control Plane",
+                            "type": "boolean"
                           },
                           "expected_breakout": {
                             "default": "",
@@ -13996,6 +14088,35 @@
                             },
                             "type": "array"
                           },
+                          "evpn_neighbors": {
+                            "items": {
+                              "properties": {
+                                "index": {
+                                  "description": "The index identifying the object. Zero if you want to add an object to the list.",
+                                  "type": "integer"
+                                },
+                                "num_evpn_neighbor_enable": {
+                                  "default": false,
+                                  "description": "Enable this EVPN Neighbor",
+                                  "type": "boolean"
+                                },
+                                "num_evpn_neighbor_gateway": {
+                                  "default": "",
+                                  "description": "External Gateway for this EVPN Neighbor",
+                                  "type": "string"
+                                },
+                                "num_evpn_neighbor_gateway_ref_type_": {
+                                  "description": "Object type for num_evpn_neighbor_gateway field",
+                                  "enum": [
+                                    "gateway"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
                           "object_properties": {
                             "properties": {
                               "is_for_switch": {
@@ -16142,7 +16263,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -16152,7 +16273,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17960641041191",
+                                  "default": "17967723605731",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -16169,7 +16290,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -16206,7 +16327,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -19780,6 +19901,11 @@
                               "type": "object"
                             },
                             "type": "array"
+                          },
+                          "evpn_control_plane": {
+                            "default": false,
+                            "description": "Selected for EVPN Control Plane",
+                            "type": "boolean"
                           },
                           "expected_breakout": {
                             "default": "",
@@ -28274,7 +28400,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -28284,7 +28410,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17960641041191",
+                                  "default": "17967723605731",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -28301,7 +28427,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -28338,7 +28464,7 @@
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
                                     "unmanaged",
-                                    "1.9.1.49"
+                                    "1.9.1.50"
                                   ],
                                   "type": "string"
                                 },
@@ -38620,6 +38746,11 @@
                             },
                             "type": "array"
                           },
+                          "evpn_control_plane": {
+                            "default": false,
+                            "description": "Selected for EVPN Control Plane",
+                            "type": "boolean"
+                          },
                           "expected_breakout": {
                             "default": "",
                             "description": "Full breakout configuration for the SFP being used as the uplink.",
@@ -39461,6 +39592,11 @@
                               "type": "object"
                             },
                             "type": "array"
+                          },
+                          "evpn_control_plane": {
+                            "default": false,
+                            "description": "Selected for EVPN Control Plane",
+                            "type": "boolean"
                           },
                           "expected_breakout": {
                             "default": "",
