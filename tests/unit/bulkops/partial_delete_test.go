@@ -216,11 +216,11 @@ func TestPartialDeleteInBatchedDeleteKeepsLaterBatchesRunning(t *testing.T) {
 	}
 }
 
-func TestPartialDeleteSingleLinePredefinedReply(t *testing.T) {
+func TestPartialDeleteSingleLinePredefinedReplyWithDash(t *testing.T) {
 	t.Parallel()
 	reply := func(_ string, names []string) string {
 		if contains(names, "(Packet Queue)") {
-			return `Cannot delete packet_queue "(Packet Queue)"  it is a predefined object`
+			return `Cannot delete packet_queue "(Packet Queue)" - it is a predefined object`
 		}
 		return ""
 	}
@@ -238,7 +238,7 @@ func TestPartialDeleteSingleLinePredefinedReply(t *testing.T) {
 		if err := waitFor(t, mgr, predefined); err != nil {
 			t.Fatal(err)
 		}
-		if warning := mgr.OperationWarning(predefined); !strings.Contains(warning, "predefined") {
+		if warning := mgr.OperationWarning(predefined); !strings.Contains(warning, "predefined") || !strings.Contains(warning, "Terraform state only") {
 			t.Fatalf("warning = %q", warning)
 		}
 		if got := calls(); len(got) != 1 {
