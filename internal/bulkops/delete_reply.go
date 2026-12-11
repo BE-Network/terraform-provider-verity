@@ -29,7 +29,7 @@ type DeleteBlock struct {
 var (
 	deleteReplyHeader     = regexp.MustCompile(`^Object\(s\) could not be deleted as they are (.+):$`)
 	deleteReplyEntry      = regexp.MustCompile(`^([A-Za-z0-9_]+)\|([^|]*)\|(.*)$`)
-	deleteReplyPredefined = regexp.MustCompile(`^Cannot delete ([A-Za-z0-9_]+) "([^"]*)"\s+it is a predefined object$`)
+	deleteReplyPredefined = regexp.MustCompile(`^Cannot delete ([A-Za-z0-9_]+) "([^"]*)"[\s\p{P}]+it is a predefined object$`)
 	deleteReplyBlocker    = regexp.MustCompile(`^([A-Za-z0-9_]+)\|([^|]*)\|`)
 	deleteReplyUnresolved = regexp.MustCompile(`^Cannot resolve object reference: ([A-Za-z0-9_]+) "([^"]*)" is missing from the database or import payload, but is referenced by ([A-Za-z0-9_]+) "([^"]*)"$`)
 )

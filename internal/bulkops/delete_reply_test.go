@@ -14,6 +14,7 @@ const (
 	replyInUse            = `{"status": "failed", "message": "Object(s) could not be deleted as they are being used by users:</br>archipelago|Fabric A| could not be deleted as it is being viewed by users user_state|User State 8| and user_state|User State 18|"}`
 	replyUnresolved       = `{"status": "failed", "message": "Cannot resolve object reference: badges \"Badge A\" is missing from the database or import payload, but is referenced by system_sections \"System Sections BlackBox\""}`
 	replyPredefinedSingle = `{"status": "failed", "message": "Cannot delete packet_queue \"(Packet Queue)\"  it is a predefined object"}`
+	replyPredefinedDash   = `{"status": "failed", "message": "Cannot delete packet_queue \"(Packet Queue)\" - it is a predefined object"}`
 	replyMixed            = `{"status": "failed", "message": "Object(s) could not be deleted as they are predefined objects:</br>packet_queue|(Packet Queue)|</br>Object(s) could not be deleted as they are referenced by other objects:</br>packet_queue|Queue A| could not be deleted as it was referenced by eth_device_profile|Settings A|"}`
 )
 
@@ -59,6 +60,16 @@ func TestParseDeleteReplyAcceptsKnownShapes(t *testing.T) {
 		},
 		"predefined, single-line format": {
 			body:      replyPredefinedSingle,
+			requested: []string{"(Packet Queue)"},
+			want:      map[string]DeleteBlock{"(Packet Queue)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object", ObjectType: "packet_queue"}},
+		},
+		"predefined, single-line format with a dash": {
+			body:      replyPredefinedDash,
+			requested: []string{"(Packet Queue)"},
+			want:      map[string]DeleteBlock{"(Packet Queue)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object", ObjectType: "packet_queue"}},
+		},
+		"predefined, single-line format with punctuation attached to the name": {
+			body:      `{"status":"failed","message":"Cannot delete packet_queue \"(Packet Queue)\": it is a predefined object"}`,
 			requested: []string{"(Packet Queue)"},
 			want:      map[string]DeleteBlock{"(Packet Queue)": {Category: DeleteBlockedPredefined, Reason: "it is a predefined object", ObjectType: "packet_queue"}},
 		},
@@ -154,6 +165,18 @@ func TestParseDeleteReplyRejectsAnythingNotFullyUnderstood(t *testing.T) {
 		},
 		"single-line predefined with trailing text": {
 			message:   `Cannot delete packet_queue "(Packet Queue)"  it is a predefined object, sorry`,
+			requested: []string{"(Packet Queue)"},
+		},
+		"single-line predefined with a dash, name not in the request": {
+			message:   reason(replyPredefinedDash),
+			requested: []string{"Queue A"},
+		},
+		"single-line predefined with an unrelated reason before the phrase": {
+			message:   `Cannot delete packet_queue "(Packet Queue)" - check whether it is a predefined object`,
+			requested: []string{"(Packet Queue)"},
+		},
+		"predefined phrase without an object name": {
+			message:   "it is a predefined object",
 			requested: []string{"(Packet Queue)"},
 		},
 		"single-line with a different verb": {
