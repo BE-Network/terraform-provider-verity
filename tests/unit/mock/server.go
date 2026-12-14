@@ -40,6 +40,40 @@ type MockServer struct {
 	versionResponse   []byte
 	failures          map[string]*requestFailure
 	references        map[string]referenceCheck
+	defaultRows       map[string]map[string]int
+}
+
+func (ms *MockServer) SetDefaultRows(path, field string, count int) {
+	ms.mu.Lock()
+	defer ms.mu.Unlock()
+	if ms.defaultRows == nil {
+		ms.defaultRows = make(map[string]map[string]int)
+	}
+	if ms.defaultRows[path] == nil {
+		ms.defaultRows[path] = make(map[string]int)
+	}
+	ms.defaultRows[path][field] = count
+}
+
+func createdRows(submitted []interface{}, defaults int) []interface{} {
+	rows := append([]interface{}(nil), submitted...)
+	if len(rows) > defaults {
+		rows[0] = rows[defaults]
+		if defaults > 0 {
+			rows = append(rows[:defaults], rows[defaults+1:]...)
+		}
+	}
+	for len(rows) < defaults {
+		rows = append(rows, map[string]interface{}{"enable": false})
+	}
+	for position, row := range rows {
+		if object, ok := row.(map[string]interface{}); ok {
+			renumbered := maps.Clone(object)
+			renumbered["index"] = float64(position + 1)
+			rows[position] = renumbered
+		}
+	}
+	return rows
 }
 
 type requestFailure struct {
@@ -391,7 +425,9 @@ func (ms *MockServer) handleRequest(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodPut && captured.Body != nil {
 		ms.applyPutState(r.URL.Path, captured.Body, queryParams)
 	} else if r.Method == http.MethodPatch && captured.Body != nil {
-		ms.applyPatchState(r.URL.Path, captured.Body, queryParams)
+		if body, ok := deepCopy(captured.Body).(map[string]interface{}); ok {
+			ms.applyPatchState(r.URL.Path, body, queryParams)
+		}
 	} else if r.Method == http.MethodDelete {
 		ms.applyDeleteState(r.URL.Path, queryParams)
 	}
@@ -430,6 +466,12 @@ func (ms *MockServer) applyPutState(path string, body map[string]interface{}, qu
 		}
 		for resourceName, data := range resources {
 			ms.resourceState[path][wrapperKey][resourceName] = deepCopy(data)
+			if object, ok := ms.resourceState[path][wrapperKey][resourceName].(map[string]interface{}); ok {
+				for field, count := range ms.defaultRows[path] {
+					submitted, _ := object[field].([]interface{})
+					object[field] = createdRows(submitted, count)
+				}
+			}
 			if path == "/api/portacls" || path == "/api/policybasedroutingacl" {
 				if object, ok := ms.resourceState[path][wrapperKey][resourceName].(map[string]interface{}); ok {
 					for _, field := range []string{"ipv4_access_list", "ipv6_access_list"} {

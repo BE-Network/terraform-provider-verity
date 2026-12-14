@@ -173,6 +173,8 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 		filteredResourceNames = resourceNames
 	}
 
+	filteredOperations, rows := separateCreateRows(filteredOperations)
+
 	tflog.Debug(ctx, fmt.Sprintf("Executing bulk %s %s operation", config.ResourceType, config.OperationType),
 		map[string]interface{}{
 			fmt.Sprintf("%s_count", config.ResourceType): len(filteredOperations),
@@ -193,6 +195,12 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 
 	apiResp, opErr := m.sendWithRetries(ctx, config, request)
 
+	var rowsErr error
+	if opErr == nil && len(rows) > 0 {
+		m.markAwaitingRows(config.ResourceType, sortedNames(rows))
+		rowsErr = m.sendCreateRows(ctx, config, rows)
+	}
+
 	if opErr == nil && apiResp != nil && config.ProcessResponse != nil {
 		if processErr := config.ProcessResponse(ctx, apiResp, filteredOperations); processErr != nil {
 			tflog.Warn(ctx, fmt.Sprintf("Post-processing failed for bulk %s %s operation: %v",
@@ -200,7 +208,22 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 		}
 	}
 
+	if opErr == nil && len(rows) > 0 {
+		incomplete := sortedNames(rows)
+		if rowsErr == nil {
+			incomplete, rowsErr = m.confirmCreateRows(ctx, config, rows)
+		}
+		if rowsErr != nil {
+			m.forgetResponses(config.ResourceType, incomplete)
+			m.settleOperations(config.ResourceType, config.OperationType, incomplete, rowsErr, "")
+			filteredResourceNames = withoutNames(filteredResourceNames, incomplete)
+		}
+	}
+
 	m.updateOperationStatuses(ctx, config.ResourceType, config.OperationType, filteredResourceNames, opErr)
+	if rowsErr != nil {
+		opErr = rowsErr
+	}
 
 	if opErr != nil {
 		diagnostics.AddError(
@@ -259,22 +282,34 @@ func (m *Manager) WaitForOperation(ctx context.Context, operationID string, time
 
 				elapsed := time.Since(op.ExecutionStartTime)
 				if elapsed >= timeout {
-					op.Abandoned = true
+					err := m.abandonLocked(operationID, fmt.Errorf("timeout waiting for operation %s (elapsed %v since execution started)", operationID, elapsed))
 					m.operationMutex.Unlock()
-					return fmt.Errorf("timeout waiting for operation %s (elapsed %v since execution started)", operationID, elapsed)
+					return err
 				}
 			}
 			m.operationMutex.Unlock()
 
 		case <-ctx.Done():
 			m.operationMutex.Lock()
-			if op := m.pendingOperations[operationID]; op != nil {
-				op.Abandoned = true
-			}
-			m.operationMutex.Unlock()
-			return ctx.Err()
+			defer m.operationMutex.Unlock()
+			return m.abandonLocked(operationID, ctx.Err())
 		}
 	}
+}
+
+func (m *Manager) abandonLocked(operationID string, reason error) error {
+	if _, settled := m.operationResults[operationID]; settled {
+		return m.operationErrors[operationID]
+	}
+	op := m.pendingOperations[operationID]
+	if op == nil {
+		return reason
+	}
+	op.Abandoned = true
+	if op.AwaitingRows {
+		return &createRowsError{fmt.Errorf("waiting for its list entries was interrupted: %w", reason)}
+	}
+	return reason
 }
 
 func (m *Manager) updateOperationStatuses(ctx context.Context, resourceType, operationType string, resourceNames []string, opErr error) {

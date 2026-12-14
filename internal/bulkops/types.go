@@ -28,6 +28,7 @@ type Operation struct {
 	Warning            string
 	ExecutionStartTime time.Time
 	Abandoned          bool
+	AwaitingRows       bool
 }
 
 type ResourceExistenceCheck struct {
@@ -47,6 +48,10 @@ type BulkOperationConfig struct {
 	ExecuteRequest          func(ctx context.Context, request interface{}) (*http.Response, error)
 	ProcessResponse         func(ctx context.Context, resp *http.Response, operations map[string]interface{}) error
 	UpdateRecentOps         func()
+
+	PrepareRows func(rows map[string]interface{}) (interface{}, error)
+	ExecuteRows func(ctx context.Context, request interface{}) (*http.Response, error)
+	ReadBack    func(ctx context.Context) (map[string]interface{}, error)
 }
 
 func (c BulkOperationConfig) prepareRequest(filteredData map[string]interface{}) (interface{}, error) {
@@ -137,7 +142,15 @@ var (
 	PostOperationVerificationBackoff = parseDuration("VERITY_POST_OPERATION_VERIFICATION_BACKOFF", 2500*time.Millisecond)
 	DebounceDelay                    = parseDuration("VERITY_DEBOUNCE_DELAY", 15*time.Second)
 	DeleteDeadline                   = parseDuration("VERITY_DELETE_DEADLINE", 15*time.Minute)
+	SeparateCreateRows               = parseBool("VERITY_SEPARATE_CREATE_ROWS", true)
 )
+
+func parseBool(envVar string, defaultVal bool) bool {
+	if parsed, err := strconv.ParseBool(os.Getenv(envVar)); err == nil {
+		return parsed
+	}
+	return defaultVal
+}
 
 func parseDuration(envVar string, defaultVal time.Duration) time.Duration {
 	if v := os.Getenv(envVar); v != "" {

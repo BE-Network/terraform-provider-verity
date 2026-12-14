@@ -104,6 +104,9 @@ func (m *Manager) ExecuteBulk(ctx context.Context, resourceType, operationType s
 		ExecuteRequest:          m.createRequestExecutor(config, operationType),
 		ProcessResponse:         m.createResponseProcessor(config, operationType),
 		UpdateRecentOps:         m.createRecentOpsUpdater(resourceType),
+		PrepareRows:             m.createRequestPreparerWithError(config, "PATCH"),
+		ExecuteRows:             m.createRequestExecutor(config, "PATCH"),
+		ReadBack:                m.createReadBack(config),
 	})
 }
 

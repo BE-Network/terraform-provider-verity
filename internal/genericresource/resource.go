@@ -346,6 +346,20 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	options := r.operationOptions()
+	if r.spec.Operations.Update && bulkops.SendsCreateRowsSeparately(r.spec.API.BulkKey) {
+		if rows := takeCreateRows(r.spec.Fields, object); rows != nil {
+			rowsValue, err := r.adapter.ResourceValue(rows)
+			if err != nil {
+				resp.Diagnostics.AddError("Failed to Build Request", fmt.Sprintf("%s %s: %s", r.spec.TerraformType, name, err))
+				return
+			}
+			if options == nil {
+				options = &bulkops.ResourceOperationOptions{}
+			}
+			options.CreateRows = rowsValue
+		}
+	}
 	value, err := r.adapter.ResourceValue(object)
 	if err != nil {
 		resp.Diagnostics.AddError("Failed to Build Request", fmt.Sprintf("%s %s: %s", r.spec.TerraformType, name, err))
@@ -353,7 +367,12 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 
 	if !bulkops.ExecuteResourceOperationWithOptions(ctx, r.runtime.BulkManager(), r.runtime.NotifyOperationAdded,
-		"create", r.spec.API.BulkKey, name, value, &resp.Diagnostics, r.operationOptions()) {
+		"create", r.spec.API.BulkKey, name, value, &resp.Diagnostics, options) {
+		if options != nil && options.CreatedWithoutRows {
+			resp.Diagnostics.Append(r.setState(ctx, &resp.State, nullifyUnknown(r.spec.Fields, plan))...)
+			resp.Diagnostics.AddWarning("Object created without all its list entries",
+				fmt.Sprintf("%s %s is in the Terraform state as tainted, so the next apply replaces it.", r.spec.TerraformType, name))
+		}
 		return
 	}
 	tflog.Info(ctx, fmt.Sprintf("%s %s creation operation completed successfully", r.spec.TerraformType, name))
