@@ -179,8 +179,9 @@ func runLifecycle(t *testing.T, terraformType string, createConfig, updateConfig
 	})
 
 	captured := map[string]map[string]interface{}{}
+	written := foldCreateRows(ms.GetRequests(), entry.APIPath)
 	for _, method := range []string{"PUT", "PATCH", "DELETE"} {
-		requests := ms.GetRequestsByMethodAndPath(method, entry.APIPath)
+		requests := written[method]
 		if len(requests) == 0 {
 			continue
 		}
@@ -196,6 +197,34 @@ func runLifecycle(t *testing.T, terraformType string, createConfig, updateConfig
 		captured[method+" query"] = query
 	}
 	return captured
+}
+
+func foldCreateRows(requests []mock.CapturedRequest, path string) map[string][]mock.CapturedRequest {
+	byMethod := map[string][]mock.CapturedRequest{}
+	for position, request := range requests {
+		if request.Path != path {
+			continue
+		}
+		if request.Method == "PATCH" && position > 0 && requests[position-1].Method == "PUT" && requests[position-1].Path == path {
+			puts := byMethod["PUT"]
+			mergeObjects(puts[len(puts)-1].Body, request.Body)
+			continue
+		}
+		byMethod[request.Method] = append(byMethod[request.Method], request)
+	}
+	return byMethod
+}
+
+func mergeObjects(into, from map[string]interface{}) {
+	for key, value := range from {
+		existing, isObject := into[key].(map[string]interface{})
+		added, addsObject := value.(map[string]interface{})
+		if isObject && addsObject {
+			mergeObjects(existing, added)
+			continue
+		}
+		into[key] = value
+	}
 }
 
 func lifecycleSteps(t *testing.T, url, provider, createConfig string, intermediate []string, update fwresource.TestStep) []fwresource.TestStep {

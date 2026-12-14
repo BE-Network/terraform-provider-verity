@@ -2,6 +2,7 @@ package bulkops
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"terraform-provider-verity/internal/utils"
 
@@ -9,7 +10,9 @@ import (
 )
 
 type ResourceOperationOptions struct {
-	HeaderParams map[string]string
+	HeaderParams       map[string]string
+	CreateRows         interface{}
+	CreatedWithoutRows bool
 }
 
 func ExecuteResourceOperationWithOptions(
@@ -30,6 +33,9 @@ func ExecuteResourceOperationWithOptions(
 
 	switch operationType {
 	case "create":
+		if options != nil && options.CreateRows != nil {
+			resourceData = createWithRows{object: resourceData, rows: options.CreateRows}
+		}
 		operationID = bulkOpsMgr.AddPut(ctx, resourceType, resourceName, resourceData, headerParams)
 	case "update":
 		operationID = bulkOpsMgr.AddPatch(ctx, resourceType, resourceName, resourceData, headerParams)
@@ -43,6 +49,10 @@ func ExecuteResourceOperationWithOptions(
 	notifyFunc()
 
 	if err := bulkOpsMgr.WaitForOperation(ctx, operationID, OperationTimeout); err != nil {
+		var rowsErr *createRowsError
+		if options != nil && errors.As(err, &rowsErr) {
+			options.CreatedWithoutRows = true
+		}
 		diagnostics.Append(
 			utils.FormatOpenAPIError(err, fmt.Sprintf("Failed to %s %s %s", operationType, resourceType, resourceName))...,
 		)
