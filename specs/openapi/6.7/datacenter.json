@@ -6892,8 +6892,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },
@@ -6903,7 +6904,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17967723605731",
+                                  "default": "17972781287701",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -6919,8 +6920,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },
@@ -6956,8 +6958,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },
@@ -11120,6 +11123,11 @@
                           "base_l3_vlan_id": {
                             "default": "2000",
                             "description": "Starting L3 VLAN ID ",
+                            "type": "string"
+                          },
+                          "base_spx_vni": {
+                            "default": "10000",
+                            "description": "Starting VNI for Layer-3 VNI in SPX fabrics",
                             "type": "string"
                           },
                           "base_vni": {
@@ -16262,8 +16270,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },
@@ -16273,7 +16282,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17967723605731",
+                                  "default": "17972781287701",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -16289,8 +16298,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },
@@ -16326,8 +16336,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },
@@ -20490,6 +20501,11 @@
                           "base_l3_vlan_id": {
                             "default": "2000",
                             "description": "Starting L3 VLAN ID ",
+                            "type": "string"
+                          },
+                          "base_spx_vni": {
+                            "default": "10000",
+                            "description": "Starting VNI for Layer-3 VNI in SPX fabrics",
                             "type": "string"
                           },
                           "base_vni": {
@@ -28399,8 +28415,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },
@@ -28410,7 +28427,7 @@
                                   "type": "string"
                                 },
                                 "endpoint_set_num_unique_identifier": {
-                                  "default": "17967723605731",
+                                  "default": "17972781287701",
                                   "description": "Unique Identifier - not editable",
                                   "type": "string"
                                 }
@@ -28426,8 +28443,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },
@@ -28463,8 +28481,9 @@
                                   "default": "unmanaged",
                                   "description": "The target SW version for member devices of the Endpoint Set",
                                   "enum": [
+                                    "1.9.1.52",
                                     "unmanaged",
-                                    "1.9.1.50"
+                                    "1.9.1.51"
                                   ],
                                   "type": "string"
                                 },

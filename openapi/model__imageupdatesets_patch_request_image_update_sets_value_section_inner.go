@@ -99,7 +99,7 @@ func NewImageupdatesetsPatchRequestImageUpdateSetsValueSectionInner() *Imageupda
 	this.EndpointSetNumTargetUpgradeVersion = &endpointSetNumTargetUpgradeVersion
 	var endpointSetNumTargetUpgradeVersionTime string = ""
 	this.EndpointSetNumTargetUpgradeVersionTime = &endpointSetNumTargetUpgradeVersionTime
-	var endpointSetNumUniqueIdentifier string = "17967723616161"
+	var endpointSetNumUniqueIdentifier string = "17972922120791"
 	this.EndpointSetNumUniqueIdentifier = &endpointSetNumUniqueIdentifier
 	return &this
 }
@@ -141,7 +141,7 @@ func NewImageupdatesetsPatchRequestImageUpdateSetsValueSectionInnerWithDefaults(
 	this.EndpointSetNumTargetUpgradeVersion = &endpointSetNumTargetUpgradeVersion
 	var endpointSetNumTargetUpgradeVersionTime string = ""
 	this.EndpointSetNumTargetUpgradeVersionTime = &endpointSetNumTargetUpgradeVersionTime
-	var endpointSetNumUniqueIdentifier string = "17967723616161"
+	var endpointSetNumUniqueIdentifier string = "17972922120791"
 	this.EndpointSetNumUniqueIdentifier = &endpointSetNumUniqueIdentifier
 	return &this
 }

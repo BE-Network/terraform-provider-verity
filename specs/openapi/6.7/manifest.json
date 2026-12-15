@@ -7,18 +7,18 @@
     {
       "file": "campus.json",
       "mode": "campus",
-      "provenance": "Verity API 6.7.0.21",
-      "sha256": "8ff2bdb134fb32fc0510d6edaf243e650cee155ef7132cc48f165f4a48ce36ea",
-      "source_export_date": "2026-12-10",
-      "source_sha256": "d5157eee73b55b95007fef131118c5354afbe1a35023da45c9ca214be2c61f65"
+      "provenance": "Verity API 6.7.0.25",
+      "sha256": "76b7855f28f5000f8cfeda65b4e7d924714696b8835f8718c36da34eb6cd4489",
+      "source_export_date": "2026-12-15",
+      "source_sha256": "6eef7e2b0f67f1108870a2c97b9f14ac2fb29e48ca4628255a0b2647b027d164"
     },
     {
       "file": "datacenter.json",
       "mode": "datacenter",
-      "provenance": "Verity API 6.7.0.21",
-      "sha256": "dcd9c953689db5bf5f16686f799a0dcacdadaea0cae919f00984cbf629361900",
-      "source_export_date": "2026-12-10",
-      "source_sha256": "db55944a5413c3fcd200b13bbcb7bb339f0fa632f9729b7038c359a551ef8dff"
+      "provenance": "Verity API 6.7.0.25",
+      "sha256": "6a5225daa4b6ff07172e4f6457aa7c78c443cb7ff894407d14a00254a18e07c2",
+      "source_export_date": "2026-12-15",
+      "source_sha256": "1ac2b897a9db212b0ba55dfee64f8e8900be3c6534713b53d6dac5493e37678f"
     }
   ],
   "volatile_metadata_allowlist": []
