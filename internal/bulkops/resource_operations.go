@@ -12,6 +12,7 @@ import (
 type ResourceOperationOptions struct {
 	HeaderParams       map[string]string
 	CreateRows         interface{}
+	TrimCreated        TrimRows
 	CreatedWithoutRows bool
 }
 
@@ -33,8 +34,8 @@ func ExecuteResourceOperationWithOptions(
 
 	switch operationType {
 	case "create":
-		if options != nil && options.CreateRows != nil {
-			resourceData = createWithRows{object: resourceData, rows: options.CreateRows}
+		if options != nil && (options.CreateRows != nil || options.TrimCreated != nil) {
+			resourceData = createWithRows{object: resourceData, rows: options.CreateRows, trim: options.TrimCreated}
 		}
 		operationID = bulkOpsMgr.AddPut(ctx, resourceType, resourceName, resourceData, headerParams)
 	case "update":

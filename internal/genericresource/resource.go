@@ -348,14 +348,15 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 	options := r.operationOptions()
 	if r.spec.Operations.Update && bulkops.SendsCreateRowsSeparately(r.spec.API.BulkKey) {
+		if options == nil {
+			options = &bulkops.ResourceOperationOptions{}
+		}
+		options.TrimCreated = r.trimCreated(plan)
 		if rows := takeCreateRows(r.spec.Fields, object); rows != nil {
 			rowsValue, err := r.adapter.ResourceValue(rows)
 			if err != nil {
 				resp.Diagnostics.AddError("Failed to Build Request", fmt.Sprintf("%s %s: %s", r.spec.TerraformType, name, err))
 				return
-			}
-			if options == nil {
-				options = &bulkops.ResourceOperationOptions{}
 			}
 			options.CreateRows = rowsValue
 		}

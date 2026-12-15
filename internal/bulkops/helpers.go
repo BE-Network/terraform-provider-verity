@@ -104,6 +104,7 @@ func (m *Manager) createPreExistenceChecker(config ResourceConfig, operationType
 		if config.GetFunc == nil || config.ResponseCollectionKey == "" {
 			return resourceNames, nil, fmt.Errorf("%s has no pre-existence binding", config.ResourceType)
 		}
+		absenceKnown := false
 		checker := ResourceExistenceCheck{
 			ResourceType:  config.ResourceType,
 			OperationType: "PUT",
@@ -120,11 +121,13 @@ func (m *Manager) createPreExistenceChecker(config ResourceConfig, operationType
 				if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 					return nil, err
 				}
+				absenceKnown = result != nil && len(result) == 0
 				var resources map[string]interface{}
 				if data, exists := result[config.ResponseCollectionKey]; exists {
 					if err := json.Unmarshal(data, &resources); err != nil {
 						return nil, err
 					}
+					absenceKnown = true
 				}
 				return resources, nil
 			},
@@ -146,6 +149,9 @@ func (m *Manager) createPreExistenceChecker(config ResourceConfig, operationType
 			if val, ok := originalOperations[name]; ok {
 				filteredOperations[name] = val
 			}
+		}
+		if !absenceKnown {
+			withoutTrims(filteredOperations)
 		}
 
 		return filteredNames, filteredOperations, nil

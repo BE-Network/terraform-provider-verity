@@ -151,6 +151,7 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 				config.ResourceType, err))
 			filteredResourceNames = resourceNames
 			filteredOperations = operations
+			withoutTrims(filteredOperations)
 		}
 
 		if len(filteredOperations) == 0 && len(filteredResourceNames) > 0 {
@@ -173,7 +174,7 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 		filteredResourceNames = resourceNames
 	}
 
-	filteredOperations, rows := separateCreateRows(filteredOperations)
+	filteredOperations, rows, trims := separateCreateRows(filteredOperations)
 
 	tflog.Debug(ctx, fmt.Sprintf("Executing bulk %s %s operation", config.ResourceType, config.OperationType),
 		map[string]interface{}{
@@ -196,8 +197,11 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 	apiResp, opErr := m.sendWithRetries(ctx, config, request)
 
 	var rowsErr error
+	if opErr == nil {
+		m.markAwaitingRows(config.ResourceType, append(sortedNames(rows), sortedNames(trims)...))
+		m.forgetResponses(config.ResourceType, sortedNames(trims))
+	}
 	if opErr == nil && len(rows) > 0 {
-		m.markAwaitingRows(config.ResourceType, sortedNames(rows))
 		rowsErr = m.sendCreateRows(ctx, config, rows)
 	}
 
@@ -217,7 +221,13 @@ func (m *Manager) executeBulkOperation(ctx context.Context, config BulkOperation
 			m.forgetResponses(config.ResourceType, incomplete)
 			m.settleOperations(config.ResourceType, config.OperationType, incomplete, rowsErr, "")
 			filteredResourceNames = withoutNames(filteredResourceNames, incomplete)
+			for _, name := range incomplete {
+				delete(trims, name)
+			}
 		}
+	}
+	if opErr == nil && len(trims) > 0 {
+		m.trimCreatedRows(ctx, config, trims)
 	}
 
 	m.updateOperationStatuses(ctx, config.ResourceType, config.OperationType, filteredResourceNames, opErr)
