@@ -17,7 +17,10 @@ import (
 type createWithRows struct {
 	object interface{}
 	rows   interface{}
+	trim   TrimRows
 }
+
+type TrimRows func(current map[string]interface{}) (interface{}, error)
 
 type createRowsError struct {
 	err error
@@ -34,18 +37,35 @@ func SendsCreateRowsSeparately(resourceType string) bool {
 	return exists && SeparateCreateRows && config.HeaderSplitKey == "" && config.PreparePatch != nil && config.PatchFunc != nil
 }
 
-func separateCreateRows(operations map[string]interface{}) (map[string]interface{}, map[string]interface{}) {
+func separateCreateRows(operations map[string]interface{}) (map[string]interface{}, map[string]interface{}, map[string]TrimRows) {
 	objects := make(map[string]interface{}, len(operations))
 	rows := make(map[string]interface{})
+	trims := make(map[string]TrimRows)
 	for name, operation := range operations {
 		if split, ok := operation.(createWithRows); ok {
 			objects[name] = split.object
-			rows[name] = split.rows
+			if split.rows != nil {
+				rows[name] = split.rows
+			}
+			if split.trim != nil {
+				trims[name] = split.trim
+			}
 			continue
 		}
 		objects[name] = operation
 	}
-	return objects, rows
+	return objects, rows, trims
+}
+
+// A row may only be trimmed from an object known to be new. Without that
+// knowledge it could be a row somebody configured.
+func withoutTrims(operations map[string]interface{}) {
+	for name, operation := range operations {
+		if split, ok := operation.(createWithRows); ok {
+			split.trim = nil
+			operations[name] = split
+		}
+	}
 }
 
 func (m *Manager) sendCreateRows(ctx context.Context, config BulkOperationConfig, rows map[string]interface{}) error {
@@ -68,6 +88,65 @@ func (m *Manager) sendCreateRows(ctx context.Context, config BulkOperationConfig
 	}
 	m.forgetResponses(config.ResourceType, names)
 	return nil
+}
+
+func (m *Manager) trimCreatedRows(ctx context.Context, config BulkOperationConfig, trims map[string]TrimRows) {
+	if config.PrepareRows == nil || config.ExecuteRows == nil || config.ReadBack == nil {
+		return
+	}
+	surplus := m.surplusRows(ctx, config, trims)
+	if len(surplus) == 0 {
+		return
+	}
+	names := sortedNames(surplus)
+	tflog.Info(ctx, fmt.Sprintf("[BULK-OPS] Removing default list entries of %d %s object(s) that are not configured", len(names), config.ResourceType))
+	m.markAwaitingRows(config.ResourceType, names)
+
+	request, err := config.PrepareRows(surplus)
+	if err == nil {
+		_, err = m.sendWithRetries(ctx, BulkOperationConfig{
+			ResourceType:   config.ResourceType,
+			OperationType:  "PATCH",
+			ExecuteRequest: config.ExecuteRows,
+		}, request)
+	}
+	if err != nil {
+		tflog.Warn(ctx, fmt.Sprintf("[BULK-OPS] Could not remove default list entries of %s %v: %s", config.ResourceType, names, bulkErrorDetail(err)))
+		return
+	}
+
+	m.markAwaitingRows(config.ResourceType, names)
+	for attempt := 0; attempt <= PostOperationVerificationRetries; attempt++ {
+		if attempt > 0 {
+			time.Sleep(PostOperationVerificationBackoff)
+		}
+		if _, err = config.ReadBack(ctx); err != nil {
+			continue
+		}
+		if surplus = m.surplusRows(ctx, config, trims); len(surplus) == 0 {
+			return
+		}
+	}
+	tflog.Warn(ctx, fmt.Sprintf("[BULK-OPS] The API still shows default list entries of %s %v after removing them (last read error: %v)", config.ResourceType, sortedNames(surplus), err))
+}
+
+func (m *Manager) surplusRows(ctx context.Context, config BulkOperationConfig, trims map[string]TrimRows) map[string]interface{} {
+	surplus := make(map[string]interface{})
+	for name, trim := range trims {
+		current, cached := m.GetResourceResponse(config.ResourceType, name)
+		if !cached {
+			continue
+		}
+		value, err := trim(current)
+		if err != nil {
+			tflog.Warn(ctx, fmt.Sprintf("[BULK-OPS] Could not check the list entries of %s %s: %v", config.ResourceType, name, err))
+			continue
+		}
+		if value != nil {
+			surplus[name] = value
+		}
+	}
+	return surplus
 }
 
 func (m *Manager) confirmCreateRows(ctx context.Context, config BulkOperationConfig, rows map[string]interface{}) ([]string, error) {
@@ -185,7 +264,7 @@ func containsSubmitted(existing, submitted interface{}) bool {
 	}
 }
 
-func sortedNames(values map[string]interface{}) []string {
+func sortedNames[Value any](values map[string]Value) []string {
 	names := make([]string, 0, len(values))
 	for name := range values {
 		names = append(names, name)
